@@ -1,0 +1,15 @@
+{
+  "identifier": "main",
+  "description": "Lecture de la version et commandes de la fenêtre principale depuis son interface locale.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:app:allow-version",
+    "core:window:allow-close",
+    "core:window:allow-minimize",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize"
+  ]
+}
