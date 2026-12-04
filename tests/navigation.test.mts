@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { routeFromHash, routes } from "../src/navigation.ts";
 
-test("les trois destinations de la navigation sont accessibles", () => {
+test("les destinations de la navigation sont accessibles", () => {
   for (const route of routes) {
     assert.equal(routeFromHash(`#${route}`), route);
   }

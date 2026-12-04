@@ -1,6 +1,6 @@
 [package]
 name = "cylearn"
-version = "0.1.0"
+version = "0.2.0"
 description = "Compagnon local d’apprentissage de la cybersécurité"
 edition = "2021"
 license = "MIT"
@@ -11,3 +11,9 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2.13.0", features = [] }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+open = "5.4.5"
+
+[dev-dependencies]
+tempfile = "3.27.0"

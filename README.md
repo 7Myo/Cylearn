@@ -1,6 +1,6 @@
 # Cylearn
 
-Cylearn est une application desktop open source pour organiser ses sessions CTF et apprendre la cybersécurité. L’interface de la V0.1 est en français.
+Cylearn est une application desktop open source pour organiser ses sessions CTF et apprendre la cybersécurité. L’interface propose le français et l’anglais. Les préférences sont stockées dans l’espace de données local de Cylearn, dans une base SQLite.
 
 ## Démarrer sur Windows 11
 

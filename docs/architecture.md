@@ -6,6 +6,11 @@ Tauri 2 utilise la WebView du système. React et TypeScript gèrent la présenta
 
 À la V0.1, les permissions natives couvrent la lecture de la version et les contrôles de la fenêtre principale. La politique de sécurité du contenu limite les ressources à l’interface locale, avec les accès IPC requis par Tauri. Le serveur de développement écoute uniquement sur l’adresse de bouclage. L’application n’embarque ni télémétrie, ni processus externes, ni pages web distantes.
 
+
+## Stockage local
+
+La V0.2 conserve les préférences dans `cylearn.sqlite3`, dans le répertoire de données locales déclaré par le système pour Cylearn. Rust ouvre les connexions SQLite hors du thread d’interface, applique les migrations en transaction et valide les entrées avant l’écriture. Les commandes de réglages sont limitées à la vue locale principale. Le tableau de bord ouvre uniquement trois URL fixes dans le navigateur système, après un clic explicite.
+
 ## Plateformes
 
 | Cible | Prérequis et validation |

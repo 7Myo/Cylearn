@@ -1,4 +1,4 @@
-export const routes = ["accueil", "espaces", "a-propos"] as const;
+export const routes = ["accueil", "espaces", "a-propos", "reglages"] as const;
 export type Route = (typeof routes)[number];
 
 export function routeFromHash(hash: string): Route {

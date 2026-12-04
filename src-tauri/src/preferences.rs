@@ -1,0 +1,158 @@
+use rusqlite::{params, Connection, TransactionBehavior};
+use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+use tauri::{async_runtime::spawn_blocking, AppHandle, Manager};
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Preferences {
+    locale: String,
+    accent: String,
+    weekly_goal_minutes: u16,
+    notifications: bool,
+    browser: bool,
+}
+
+impl Preferences {
+    fn is_valid(&self) -> bool {
+        matches!(self.locale.as_str(), "fr" | "en")
+            && self.accent.len() == 7
+            && self.accent.starts_with('#')
+            && self.accent.as_bytes()[1..]
+                .iter()
+                .all(u8::is_ascii_hexdigit)
+            && (15..=10_080).contains(&self.weekly_goal_minutes)
+    }
+}
+
+fn database_path(app: &AppHandle) -> Result<PathBuf, &'static str> {
+    app.path()
+        .app_local_data_dir()
+        .map(|dir| dir.join("cylearn.sqlite3"))
+        .map_err(|_| "storageUnavailable")
+}
+
+fn open(path: &Path) -> rusqlite::Result<Connection> {
+    let mut connection = Connection::open(path)?;
+    connection.busy_timeout(Duration::from_secs(2))?;
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let schema: u32 = transaction.pragma_query_value(None, "user_version", |row| row.get(0))?;
+    match schema {
+        0 => transaction.execute_batch(
+            "CREATE TABLE preferences (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                locale TEXT NOT NULL CHECK(locale IN ('fr', 'en')),
+                accent TEXT NOT NULL CHECK(length(accent) = 7),
+                weekly_goal_minutes INTEGER NOT NULL CHECK(weekly_goal_minutes BETWEEN 15 AND 10080),
+                notifications INTEGER NOT NULL CHECK(notifications IN (0, 1)),
+                browser INTEGER NOT NULL CHECK(browser IN (0, 1))
+            );
+            INSERT INTO preferences VALUES (1, 'fr', '#3D9BFF', 120, 1, 1);
+            PRAGMA user_version = 1;",
+        )?,
+        1 => {}
+        _ => return Err(rusqlite::Error::InvalidQuery),
+    }
+    transaction.commit()?;
+    Ok(connection)
+}
+
+fn read(connection: &Connection) -> rusqlite::Result<Preferences> {
+    connection.query_row(
+        "SELECT locale, accent, weekly_goal_minutes, notifications, browser FROM preferences WHERE id = 1",
+        [],
+        |row| Ok(Preferences {
+            locale: row.get(0)?,
+            accent: row.get(1)?,
+            weekly_goal_minutes: row.get(2)?,
+            notifications: row.get(3)?,
+            browser: row.get(4)?,
+        }),
+    )
+}
+
+fn write(connection: &Connection, preferences: &Preferences) -> Result<(), &'static str> {
+    if !preferences.is_valid() {
+        return Err("invalidPreferences");
+    }
+    connection.execute(
+        "UPDATE preferences SET locale = ?1, accent = ?2, weekly_goal_minutes = ?3, notifications = ?4, browser = ?5 WHERE id = 1",
+        params![
+            preferences.locale,
+            preferences.accent,
+            preferences.weekly_goal_minutes,
+            preferences.notifications,
+            preferences.browser,
+        ],
+    ).map_err(|_| "storageUnavailable")?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn preferences_read(app: AppHandle) -> Result<Preferences, &'static str> {
+    let path = database_path(&app)?;
+    spawn_blocking(move || {
+        let directory = path.parent().ok_or("storageUnavailable")?;
+        std::fs::create_dir_all(directory).map_err(|_| "storageUnavailable")?;
+        let connection = open(&path).map_err(|_| "storageUnavailable")?;
+        read(&connection).map_err(|_| "storageUnavailable")
+    })
+    .await
+    .map_err(|_| "storageUnavailable")?
+}
+
+#[tauri::command]
+pub async fn preferences_save(
+    app: AppHandle,
+    mut preferences: Preferences,
+) -> Result<Preferences, &'static str> {
+    if !preferences.is_valid() {
+        return Err("invalidPreferences");
+    }
+    preferences.accent.make_ascii_uppercase();
+    let path = database_path(&app)?;
+    spawn_blocking(move || {
+        let connection = open(&path).map_err(|_| "storageUnavailable")?;
+        write(&connection, &preferences)?;
+        Ok(preferences)
+    })
+    .await
+    .map_err(|_| "storageUnavailable")?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reopens_the_same_preferences_from_disk() {
+        let temporary = tempfile::tempdir().unwrap();
+        let path = temporary.path().join("preferences.sqlite3");
+        let connection = open(&path).unwrap();
+        let mut preferences = read(&connection).unwrap();
+        assert_eq!(preferences.locale, "fr");
+        assert_eq!(preferences.weekly_goal_minutes, 120);
+        preferences.locale = "en".into();
+        preferences.accent = "#64E2B8".into();
+        preferences.weekly_goal_minutes = 75;
+        preferences.browser = false;
+        write(&connection, &preferences).unwrap();
+        drop(connection);
+        assert_eq!(read(&open(&path).unwrap()).unwrap(), preferences);
+    }
+
+    #[test]
+    fn rejects_invalid_changes_and_preserves_the_saved_row() {
+        let temporary = tempfile::tempdir().unwrap();
+        let connection = open(&temporary.path().join("preferences.sqlite3")).unwrap();
+        let original = read(&connection).unwrap();
+        let mut invalid = original.clone();
+        invalid.accent = "#1A2;()".into();
+        assert_eq!(write(&connection, &invalid), Err("invalidPreferences"));
+        invalid.accent = "#FFFFFF".into();
+        invalid.weekly_goal_minutes = 0;
+        assert_eq!(write(&connection, &invalid), Err("invalidPreferences"));
+        assert_eq!(read(&connection).unwrap(), original);
+    }
+}

@@ -1,6 +1,6 @@
 {
   "identifier": "main",
-  "description": "Lecture de la version et commandes de la fenêtre principale depuis son interface locale.",
+  "description": "Accès aux préférences, aux contrôles de fenêtre et aux plateformes officielles depuis Cylearn.",
   "windows": [
     "main"
   ],
@@ -10,6 +10,9 @@
     "core:window:allow-minimize",
     "core:window:allow-set-fullscreen",
     "core:window:allow-start-dragging",
-    "core:window:allow-internal-toggle-maximize"
+    "core:window:allow-internal-toggle-maximize",
+    "allow-preferences-read",
+    "allow-preferences-save",
+    "allow-open-platform"
   ]
 }

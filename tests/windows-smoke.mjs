@@ -91,17 +91,20 @@ try {
     })()`);
   }
 
-  async function expectHeading(heading) {
+  await eventually(async () => await evaluate("document.documentElement.style.getPropertyValue('--accent')"));
+  const english = await evaluate("document.documentElement.lang === 'en'");
+  async function expectHeading(french, translation) {
+    const heading = english ? translation : french;
     await eventually(async () => (await evaluate("document.querySelector('main h1')?.textContent")) === heading);
     console.log(`Écran vérifié : ${heading}`);
   }
 
-  await expectHeading("Tout commence ici.");
+  await expectHeading("Tout commence ici.", "It starts here.");
   await click("main a[href='#espaces']");
-  await expectHeading("Espaces CTF");
+  await expectHeading("Espaces CTF", "CTF workspaces");
   assert.equal(await evaluate("document.querySelector('nav [aria-current=page]').getAttribute('href')"), "#espaces");
   await click("nav a[href='#a-propos']");
-  await expectHeading("À propos");
+  await expectHeading("À propos", "About");
   const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   await eventually(async () => (await evaluate("document.querySelector('.about dd')?.textContent")) === `v${version}`);
   console.log(`Version native vérifiée : v${version}`);
@@ -114,12 +117,21 @@ try {
   })()`);
   await eventually(async () => (await evaluate("document.querySelectorAll('dialog li').length")) === 1);
   await click("dialog a[href='#espaces']");
-  await expectHeading("Espaces CTF");
+  await expectHeading("Espaces CTF", "CTF workspaces");
   assert.equal(await evaluate("document.querySelector('dialog').open"), false);
   console.log("Filtrage et navigation dans la recherche vérifiés");
 
   await click("nav a[href='#accueil']");
-  await expectHeading("Tout commence ici.");
+  await expectHeading("Tout commence ici.", "It starts here.");
+  await click("nav a[href='#reglages']");
+  await expectHeading("Réglages", "Settings");
+  const initialAccent = await evaluate("document.querySelector('.color-custom input[type=text]').value");
+  await click(initialAccent === "#64C99B" ? ".swatch-purple" : ".swatch-green");
+  await eventually(async () => (await evaluate("document.documentElement.style.getPropertyValue('--accent')")) !== initialAccent);
+  await click("nav a[href='#accueil']");
+  await expectHeading("Tout commence ici.", "It starts here.");
+  await eventually(async () => (await evaluate("document.documentElement.style.getPropertyValue('--accent')")) === initialAccent);
+  console.log("Lecture des réglages et aperçu temporaire vérifiés");
   const fullscreen = ".traffic-fullscreen";
   await click(fullscreen);
   await eventually(async () => (await evaluate("document.querySelector('.traffic-fullscreen').getAttribute('aria-pressed')")) === "true");

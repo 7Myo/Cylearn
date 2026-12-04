@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.2.0
+
+- Tableau de bord avec objectif hebdomadaire, état des sessions et accès à Root-Me, Hack The Box et TryHackMe.
+- Réglages en français et en anglais, quatre couleurs prédéfinies et champ HEX avec aperçu immédiat.
+- Préférences SQLite locales et validation côté Rust. Les options de navigateur et de notifications sont stockées en vue de leurs versions respectives.
+
+### Validation
+
+- Compilation optimisée et parcours dans WebView2 sous Windows 11. Les tests couvrent la lecture des réglages, l’aperçu de couleur et le retour à l’accent enregistré, ainsi que l’enregistrement de la langue et de la couleur puis leur restauration au redémarrage.
+- Deux tests Rust vérifient la persistance SQLite et le rejet des valeurs invalides. Quatre tests TypeScript vérifient la navigation, la validation HEX et le contraste.
+- Les statistiques s’initialisent sans session. Le suivi des activités, le navigateur intégré et les notifications ne font pas partie de cette version.
+
 ## 0.1.0
 
 - Socle desktop Tauri 2 et Rust, interface React et TypeScript en français.

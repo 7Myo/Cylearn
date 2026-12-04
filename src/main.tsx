@@ -1,26 +1,34 @@
 import "@fontsource-variable/bricolage-grotesque";
 import { getVersion } from "@tauri-apps/api/app";
-import { ArrowDownRight, ChevronRight, FolderKanban, Home as HomeIcon, Info, Search } from "lucide-react";
+import { invoke } from "@tauri-apps/api/core";
+import { ArrowDownRight, ChevronRight, FolderKanban, Home as HomeIcon, Info, Search, Settings } from "lucide-react";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { routeFromHash, type Route } from "./navigation.ts";
+import { copy, type Copy } from "./copy.ts";
+import { Dashboard } from "./Dashboard.tsx";
+import { routeFromHash, routes, type Route } from "./navigation.ts";
+import { accentInk, type Preferences } from "./preferences.ts";
+import { PreferencesPage } from "./PreferencesPage.tsx";
 import { WindowControls } from "./WindowControls.tsx";
 import "./style.css";
 
-const navigation = [
-  { route: "accueil", label: "Accueil", icon: HomeIcon },
-  { route: "espaces", label: "Espaces CTF", icon: FolderKanban },
-  { route: "a-propos", label: "À propos", icon: Info },
-] as const;
+const icons = { accueil: HomeIcon, espaces: FolderKanban, "a-propos": Info, reglages: Settings };
 
 function App() {
   const [route, setRoute] = useState<Route>(() => routeFromHash(location.hash));
   const [version, setVersion] = useState<string>();
+  const [preferences, setPreferences] = useState<Preferences>();
+  const [loadError, setLoadError] = useState(false);
+  const [preview, setPreview] = useState<string>();
   const content = useRef<HTMLElement>(null);
+  const locale = preferences?.locale ?? "fr";
+  const labels = copy[locale];
+  const accent = preview ?? preferences?.accent;
 
   useEffect(() => {
     const navigate = () => {
       setRoute(routeFromHash(location.hash));
+      setPreview(undefined);
       content.current?.focus();
     };
     window.addEventListener("hashchange", navigate);
@@ -31,15 +39,37 @@ function App() {
     let mounted = true;
     getVersion().then(
       (value) => { if (mounted) setVersion(`v${value}`); },
-      () => { if (mounted) setVersion("Version indisponible"); },
+      () => { if (mounted) setVersion(""); },
+    );
+    invoke<Preferences>("preferences_read").then(
+      (stored) => { if (mounted) setPreferences(stored); },
+      () => { if (mounted) setLoadError(true); },
     );
     return () => { mounted = false; };
   }, []);
 
-  function renderLink({ route: destination, label, icon: Icon }: typeof navigation[number]) {
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    if (accent) {
+      document.documentElement.style.setProperty("--accent", accent);
+      document.documentElement.style.setProperty("--accent-ink", accentInk(accent));
+    } else {
+      document.documentElement.style.removeProperty("--accent");
+      document.documentElement.style.removeProperty("--accent-ink");
+    }
+  }, [accent, locale]);
+
+  async function save(draft: Preferences) {
+    const saved = await invoke<Preferences>("preferences_save", { preferences: draft });
+    setPreferences(saved);
+    setPreview(undefined);
+  }
+
+  function renderLink(destination: Route) {
+    const Icon = icons[destination];
     return (
       <a key={destination} href={`#${destination}`} aria-current={route === destination ? "page" : undefined}>
-        <Icon size={17} aria-hidden="true" />{label}
+        <Icon size={17} aria-hidden="true" />{labels.nav[destination]}
       </a>
     );
   }
@@ -47,31 +77,38 @@ function App() {
   return (
     <div className="shell">
       <aside className="sidebar pane">
-        <WindowControls />
-        <a className="brand" href="#accueil" aria-label="Cylearn, accueil">
+        <WindowControls labels={labels} />
+        <a className="brand" href="#accueil" aria-label={labels.brand}>
           <span className="brand-mark" aria-hidden="true"><ArrowDownRight size={17} strokeWidth={2.6} /></span>
           Cylearn
         </a>
-        <PageSearch onNavigate={() => content.current?.focus()} />
-        <nav className="navigation" aria-label="Navigation principale">
-          {navigation.slice(0, 2).map(renderLink)}
-          <div className="sidebar-footer">{renderLink(navigation[2])}</div>
+        <PageSearch labels={labels} onNavigate={() => content.current?.focus()} />
+        <nav className="navigation" aria-label={labels.navigation}>
+          {(["accueil", "espaces"] as const).map(renderLink)}
+          <div className="sidebar-footer">{(["reglages", "a-propos"] as const).map(renderLink)}</div>
         </nav>
       </aside>
 
       <main className="stage pane" ref={content} tabIndex={-1}>
         <div className="stage-drag" data-tauri-drag-region />
         <div className="page">
-          {route === "accueil" && <Home />}
-          {route === "espaces" && <Spaces />}
-          {route === "a-propos" && <About version={version} />}
+          {route === "accueil" && <Dashboard labels={labels} weeklyGoal={preferences?.weeklyGoalMinutes} />}
+          {route === "espaces" && <Spaces labels={labels} />}
+          {route === "a-propos" && <About labels={labels} version={version} />}
+          {route === "reglages" && (preferences
+            ? <PreferencesPage initial={preferences} labels={labels} onPreview={setPreview} onSave={save} />
+            : <p role="status">{loadError ? labels.storageError : labels.loading}</p>)}
         </div>
       </main>
     </div>
   );
 }
 
-function PageSearch({ onNavigate }: { onNavigate: () => void }) {
+function normalized(text: string) {
+  return text.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
+}
+
+function PageSearch({ labels, onNavigate }: { labels: Copy; onNavigate: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -94,72 +131,60 @@ function PageSearch({ onNavigate }: { onNavigate: () => void }) {
     return () => window.removeEventListener("keydown", keyboardShortcut);
   }, []);
 
-  const term = query.trim().toLocaleLowerCase("fr");
-  const results = navigation.filter(({ label }) => label.toLocaleLowerCase("fr").includes(term));
+  const results = routes.filter((route) => normalized(labels.nav[route]).includes(normalized(query.trim())));
 
   return (
     <>
       <button className="search-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K" onClick={open}>
         <Search size={15} aria-hidden="true" />
-        <span>Rechercher</span><kbd aria-hidden="true">Ctrl</kbd><kbd aria-hidden="true">K</kbd>
+        <span>{labels.search}</span><kbd aria-hidden="true">Ctrl</kbd><kbd aria-hidden="true">K</kbd>
       </button>
-      <dialog ref={dialog} className="page-search pane" aria-label="Rechercher une page" onClose={() => setQuery("")}>
+      <dialog ref={dialog} className="page-search pane" aria-label={labels.searchPage} onClose={() => setQuery("")}>
         <div className="search-input">
           <Search size={17} aria-hidden="true" />
-          <input ref={input} value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Nom de la page" placeholder="Rechercher une page…" />
-          <button type="button" onClick={() => dialog.current?.close()}>Fermer</button>
+          <input ref={input} value={query} onChange={(event) => setQuery(event.target.value)} aria-label={labels.pageName} placeholder={labels.searchPage} />
+          <button type="button" onClick={() => dialog.current?.close()}>{labels.close}</button>
         </div>
         <ul>
-          {results.map(({ route, label, icon: Icon }) => (
-            <li key={route}>
-              <a href={`#${route}`} onClick={() => { dialog.current?.close(); onNavigate(); }}>
-                <Icon size={17} aria-hidden="true" />{label}<ChevronRight size={15} aria-hidden="true" />
-              </a>
-            </li>
-          ))}
+          {results.map((route) => {
+            const Icon = icons[route];
+            return (
+              <li key={route}>
+                <a href={`#${route}`} onClick={() => { dialog.current?.close(); onNavigate(); }}>
+                  <Icon size={17} aria-hidden="true" />{labels.nav[route]}<ChevronRight size={15} aria-hidden="true" />
+                </a>
+              </li>
+            );
+          })}
         </ul>
-        {results.length === 0 && <p role="status">Aucune page trouvée.</p>}
+        {results.length === 0 && <p role="status">{labels.noPages}</p>}
       </dialog>
     </>
   );
 }
 
-function Home() {
-  const hour = new Date().getHours();
-  return (
-    <section className="welcome pane" aria-labelledby="welcome-heading">
-      <div>
-        <p className="greeting">{hour < 18 ? "Bonjour." : "Bonsoir."}</p>
-        <h1 id="welcome-heading">Tout commence ici.</h1>
-        <p className="lede">Retrouve tes espaces CTF et prépare tes prochaines sessions d’apprentissage.</p>
-        <a className="primary" href="#espaces"><FolderKanban size={17} aria-hidden="true" /> Voir les espaces CTF</a>
-      </div>
-    </section>
-  );
-}
-
-function Spaces() {
+function Spaces({ labels }: { labels: Copy }) {
   return (
     <>
-      <header className="page-header"><h1>Espaces CTF</h1></header>
+      <header className="page-header"><h1>{labels.nav.espaces}</h1></header>
       <div className="empty pane">
         <FolderKanban size={25} aria-hidden="true" />
-        <h2>Création d’espaces à venir</h2>
-        <p>La création et la reprise de sessions sont prévues pour la V0.3.</p>
-        <a className="secondary" href="#accueil">Retour à l’accueil</a>
+        <h2>{labels.comingSpaces}</h2>
+        <p>{labels.spacesText}</p>
+        <a className="secondary" href="#accueil">{labels.backHome}</a>
       </div>
     </>
   );
 }
 
-function About({ version }: { version?: string }) {
+function About({ labels, version }: { labels: Copy; version?: string }) {
   return (
     <>
-      <header className="page-header"><h1>À propos</h1></header>
+      <header className="page-header"><h1>{labels.nav["a-propos"]}</h1></header>
       <section className="about pane" aria-labelledby="about-heading">
         <h2 id="about-heading">Cylearn</h2>
-        <p>Compagnon local et open source pour l’apprentissage de la cybersécurité et l’organisation de sessions CTF.</p>
-        <dl><div><dt>Version</dt><dd>{version ?? "Chargement…"}</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl>
+        <p>{labels.about}</p>
+        <dl><div><dt>{labels.version}</dt><dd>{version === "" ? labels.versionError : version ?? labels.loading}</dd></div><div><dt>{labels.license}</dt><dd>MIT</dd></div></dl>
       </section>
     </>
   );
