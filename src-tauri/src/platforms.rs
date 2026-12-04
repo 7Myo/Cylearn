@@ -6,6 +6,7 @@ pub enum Platform {
     RootMe,
     HackTheBox,
     TryHackMe,
+    Github,
 }
 
 #[tauri::command]
@@ -14,6 +15,7 @@ pub async fn open_platform(platform: Platform) -> Result<(), &'static str> {
         Platform::RootMe => "https://www.root-me.org/",
         Platform::HackTheBox => "https://www.hackthebox.com/",
         Platform::TryHackMe => "https://tryhackme.com/",
+        Platform::Github => "https://github.com/7Myo",
     };
 
     tauri::async_runtime::spawn_blocking(move || open::that_detached(url))

@@ -1,5 +1,19 @@
 # Journal des versions
 
+## 0.3.0
+
+- Création immédiate d’espaces CTF, édition des informations principales et reprise des sessions enregistrées localement.
+- Chronomètre persistant avec durée cible, pause, reprise et alertes silencieuses. Le temps continue à s’écouler lorsque l’application est fermée.
+- Tableau de bord alimenté par les sessions et bouton GitHub dans À propos.
+
+### Validation
+
+- Quatre tests de navigation et de couleurs et six tests Rust, dont migration SQLite et persistance du chronomètre.
+- Sous Windows 11, installation NSIS x64, ouverture de l’application installée, changement de session et redémarrage après une alerte.
+- Les minutes hebdomadaires comptent les sessions créées pendant la semaine courante. Une session couvrant plusieurs semaines est entièrement attribuée à sa semaine de création.
+- Le navigateur intégré, les terminaux et le carnet restent prévus dans les versions suivantes. Les alertes s’affichent lorsque l’application fonctionne.
+- L’installateur Windows n’est pas signé. Windows 10, Arch et Kali n’ont pas été testés graphiquement.
+
 ## 0.2.0
 
 - Tableau de bord avec objectif hebdomadaire, état des sessions et accès à Root-Me, Hack The Box et TryHackMe.

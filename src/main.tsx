@@ -9,6 +9,7 @@ import { Dashboard } from "./Dashboard.tsx";
 import { routeFromHash, routes, type Route } from "./navigation.ts";
 import { accentInk, type Preferences } from "./preferences.ts";
 import { PreferencesPage } from "./PreferencesPage.tsx";
+import { Sessions } from "./Sessions.tsx";
 import { WindowControls } from "./WindowControls.tsx";
 import "./style.css";
 
@@ -24,6 +25,35 @@ function App() {
   const locale = preferences?.locale ?? "fr";
   const labels = copy[locale];
   const accent = preview ?? preferences?.accent;
+  const [backgroundNotices, setBackgroundNotices] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!preferences) return;
+    let active = true;
+    let pending = false;
+    const poll = async () => {
+      if (pending) return;
+      pending = true;
+      try {
+        const sessions = await invoke<{ id: number; runningSince: number | null }[]>("session_list");
+        for (const session of sessions) {
+          if (session.runningSince === null) continue;
+          const state = await invoke<{ alerts: string[] }>("timer_checkpoint", { id: session.id, action: "tick", duration: null });
+          if (active && preferences?.notifications) {
+            const messages: Record<string, string> = { half: labels.halfway, "15": labels.remaining15, "5": labels.remaining5, "30": labels.remaining30 };
+            setBackgroundNotices((items) => [...items, ...state.alerts.map((alert) => messages[alert]).filter(Boolean)]);
+          }
+        }
+      } catch {
+        if (active) setLoadError(true);
+      } finally {
+        pending = false;
+      }
+    };
+    void poll();
+    const interval = window.setInterval(() => void poll(), 1000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, [preferences?.notifications, labels]);
 
   useEffect(() => {
     const navigate = () => {
@@ -92,8 +122,9 @@ function App() {
       <main className="stage pane" ref={content} tabIndex={-1}>
         <div className="stage-drag" data-tauri-drag-region />
         <div className="page">
+          {backgroundNotices.length > 0 && <div role="status" className="about pane">{backgroundNotices.map((notice, index) => <p key={index}>{notice}</p>)}</div>}
           {route === "accueil" && <Dashboard labels={labels} weeklyGoal={preferences?.weeklyGoalMinutes} />}
-          {route === "espaces" && <Spaces labels={labels} />}
+          {route === "espaces" && <Sessions labels={labels} notifications={preferences?.notifications ?? true} />}
           {route === "a-propos" && <About labels={labels} version={version} />}
           {route === "reglages" && (preferences
             ? <PreferencesPage initial={preferences} labels={labels} onPreview={setPreview} onSave={save} />
@@ -163,26 +194,25 @@ function PageSearch({ labels, onNavigate }: { labels: Copy; onNavigate: () => vo
   );
 }
 
-function Spaces({ labels }: { labels: Copy }) {
-  return (
-    <>
-      <header className="page-header"><h1>{labels.nav.espaces}</h1></header>
-      <div className="empty pane">
-        <FolderKanban size={25} aria-hidden="true" />
-        <h2>{labels.comingSpaces}</h2>
-        <p>{labels.spacesText}</p>
-        <a className="secondary" href="#accueil">{labels.backHome}</a>
-      </div>
-    </>
-  );
-}
-
 function About({ labels, version }: { labels: Copy; version?: string }) {
+  const [openError, setOpenError] = useState(false);
+
+  async function openGithub() {
+    setOpenError(false);
+    try {
+      await invoke("open_platform", { platform: "github" });
+    } catch {
+      setOpenError(true);
+    }
+  }
+
   return (
     <>
       <header className="page-header"><h1>{labels.nav["a-propos"]}</h1></header>
       <section className="about pane" aria-labelledby="about-heading">
         <h2 id="about-heading">Cylearn</h2>
+        <button type="button" className="secondary" onClick={() => void openGithub()}>GitHub</button>
+        {openError && <p role="alert" className="inline-error">{labels.platformError}</p>}
         <p>{labels.about}</p>
         <dl><div><dt>{labels.version}</dt><dd>{version === "" ? labels.versionError : version ?? labels.loading}</dd></div><div><dt>{labels.license}</dt><dd>MIT</dd></div></dl>
       </section>

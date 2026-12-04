@@ -1,6 +1,6 @@
 # Cylearn
 
-Cylearn est une application desktop open source pour organiser ses sessions CTF et apprendre la cybersécurité. L’interface propose le français et l’anglais. Les préférences sont stockées dans l’espace de données local de Cylearn, dans une base SQLite.
+Cylearn est une application desktop open source pour organiser ses sessions CTF et apprendre la cybersécurité. L’interface propose le français et l’anglais. Les sessions et les préférences sont stockées dans l’espace de données local de Cylearn, dans une base SQLite.
 
 ## Démarrer sur Windows 11
 
@@ -32,3 +32,5 @@ Après compilation, `node tests/windows-smoke.mjs` vérifie la navigation dans l
 Voir [l’architecture et les plateformes](docs/architecture.md) et le [journal des versions](CHANGELOG.md). Le [code est sous licence MIT](LICENSE).
 
 L’interface reprend le design de [Worket](https://github.com/Alln13k/Worket) avec autorisation. La police Bricolage Grotesque est distribuée sous [SIL Open Font License 1.1](public/licenses/bricolage-grotesque.txt).
+
+Une session peut être créée depuis Espaces CTF. Son chronomètre continue à fonctionner après la fermeture de Cylearn, jusqu’à sa mise en pause ou la fin de la session. Les alertes s’affichent dans l’application lorsqu’elle fonctionne.

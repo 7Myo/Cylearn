@@ -13,6 +13,10 @@
     "core:window:allow-internal-toggle-maximize",
     "allow-preferences-read",
     "allow-preferences-save",
-    "allow-open-platform"
+    "allow-open-platform",
+    "allow-session-create",
+    "allow-session-list",
+    "allow-session-save",
+    "allow-timer-checkpoint"
   ]
 }

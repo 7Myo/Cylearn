@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { ArrowUpRight, FolderKanban, History } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Copy } from "./copy.ts";
 
 const platforms = [
@@ -12,6 +12,17 @@ const platforms = [
 export function Dashboard({ labels, weeklyGoal }: { labels: Copy; weeklyGoal?: number }) {
   const [openError, setOpenError] = useState(false);
   const hour = new Date().getHours();
+  const [sessions, setSessions] = useState<{ id: number; title: string; createdAt: number; elapsedSeconds: number; completedAt: number | null }[]>();
+  useEffect(() => {
+    let active = true;
+    invoke<typeof sessions>("session_list").then((value) => { if (active) setSessions(value); }, () => { if (active) setOpenError(true); });
+    return () => { active = false; };
+  }, []);
+  const weekStart = new Date();
+  weekStart.setHours(0, 0, 0, 0);
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  const minutes = sessions && Math.floor(sessions.filter((session) => session.createdAt * 1000 >= weekStart.getTime()).reduce((sum, session) => sum + session.elapsedSeconds, 0) / 60);
+  const completed = sessions?.filter((session) => session.completedAt !== null).length;
 
   async function openPlatform(platform: typeof platforms[number][1]) {
     setOpenError(false);
@@ -36,14 +47,14 @@ export function Dashboard({ labels, weeklyGoal }: { labels: Copy; weeklyGoal?: n
         <section className="about pane">
           <h2>{labels.weekly}</h2>
           <dl className="week-figures">
-            <div><dt>{labels.goal}</dt><dd>{weeklyGoal ? `0 / ${weeklyGoal} ${labels.shortMinutes}` : "—"}</dd></div>
-            <div><dt>{labels.completed}</dt><dd>0</dd></div>
+            <div><dt>{labels.goal}</dt><dd>{weeklyGoal && minutes !== undefined ? `${minutes} / ${weeklyGoal} ${labels.shortMinutes}` : "—"}</dd></div>
+            <div><dt>{labels.completed}</dt><dd>{completed ?? "—"}</dd></div>
           </dl>
-          {weeklyGoal && <progress aria-label={labels.goal} value={0} max={weeklyGoal} />}
+          {weeklyGoal && <progress aria-label={labels.goal} value={Math.min(minutes ?? 0, weeklyGoal)} max={weeklyGoal} />}
         </section>
         <section className="about pane">
           <h2>{labels.recent}</h2>
-          <p className="empty-row"><History size={17} aria-hidden="true" />{labels.noSessions}</p>
+          {sessions?.length ? sessions.slice(0, 5).map((session) => <p className="empty-row" key={session.id}><History size={17} aria-hidden="true" />{session.title || `CTF #${session.id}`}</p>) : <p className="empty-row"><History size={17} aria-hidden="true" />{sessions ? labels.noSessions : labels.loading}</p>}
         </section>
         <section className="about pane platform-card">
           <h2>{labels.platforms}</h2>

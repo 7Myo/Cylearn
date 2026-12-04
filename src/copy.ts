@@ -24,6 +24,9 @@ const fr = {
   weekly: "Cette semaine", completed: "CTF terminés", recent: "Sessions récentes",
   noSessions: "Aucune session pour le moment.", platforms: "Plateformes d’apprentissage",
   platformError: "Impossible d’ouvrir la plateforme dans le navigateur système.",
+  newSession: "Nouveau CTF", sessionTitle: "Titre", sessionTarget: "Cible", sessionObjective: "Objectif",
+  elapsed: "Temps écoulé", duration: "Durée cible (minutes)", pause: "Pause", start: "Démarrer", finish: "Terminer la session",
+  halfway: "La moitié du temps est écoulée.", remaining15: "Il reste 15 minutes.", remaining5: "Il reste 5 minutes.", remaining30: "Il reste 30 secondes.",
 };
 
 export const copy = {
@@ -54,6 +57,9 @@ export const copy = {
     weekly: "This week", completed: "Completed CTFs", recent: "Recent sessions",
     noSessions: "No sessions yet.", platforms: "Learning platforms",
     platformError: "Could not open the platform in the system browser.",
+    newSession: "New CTF", sessionTitle: "Title", sessionTarget: "Target", sessionObjective: "Objective",
+    elapsed: "Elapsed time", duration: "Target duration (minutes)", pause: "Pause", start: "Start", finish: "Finish session",
+    halfway: "Half the time has elapsed.", remaining15: "15 minutes remaining.", remaining5: "5 minutes remaining.", remaining30: "30 seconds remaining.",
   },
 } satisfies Record<"fr" | "en", typeof fr>;
 

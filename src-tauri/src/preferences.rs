@@ -26,14 +26,14 @@ impl Preferences {
     }
 }
 
-fn database_path(app: &AppHandle) -> Result<PathBuf, &'static str> {
+pub(crate) fn database_path(app: &AppHandle) -> Result<PathBuf, &'static str> {
     app.path()
         .app_local_data_dir()
         .map(|dir| dir.join("cylearn.sqlite3"))
         .map_err(|_| "storageUnavailable")
 }
 
-fn open(path: &Path) -> rusqlite::Result<Connection> {
+pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
     let mut connection = Connection::open(path)?;
     connection.busy_timeout(Duration::from_secs(2))?;
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -51,8 +51,30 @@ fn open(path: &Path) -> rusqlite::Result<Connection> {
             INSERT INTO preferences VALUES (1, 'fr', '#3D9BFF', 120, 1, 1);
             PRAGMA user_version = 1;",
         )?,
-        1 => {}
+        1..=3 => {}
         _ => return Err(rusqlite::Error::InvalidQuery),
+    }
+    if schema < 2 {
+        transaction.execute_batch(
+            "CREATE TABLE ctf_sessions (
+                id INTEGER PRIMARY KEY,
+                title TEXT NOT NULL DEFAULT '',
+                target TEXT NOT NULL DEFAULT '',
+                objective TEXT NOT NULL DEFAULT '',
+                created_at INTEGER NOT NULL,
+                elapsed_seconds INTEGER NOT NULL DEFAULT 0 CHECK(elapsed_seconds >= 0),
+                completed_at INTEGER
+            );
+            PRAGMA user_version = 2;",
+        )?;
+    }
+    if schema < 3 {
+        transaction.execute_batch(
+            "ALTER TABLE ctf_sessions ADD COLUMN duration_seconds INTEGER NOT NULL DEFAULT 3600;
+             ALTER TABLE ctf_sessions ADD COLUMN running_since INTEGER;
+             ALTER TABLE ctf_sessions ADD COLUMN alert_mask INTEGER NOT NULL DEFAULT 0;
+             PRAGMA user_version = 3;",
+        )?;
     }
     transaction.commit()?;
     Ok(connection)
@@ -124,6 +146,33 @@ pub async fn preferences_save(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn migrates_existing_preferences_without_losing_them() {
+        let temporary = tempfile::tempdir().unwrap();
+        let path = temporary.path().join("old.sqlite3");
+        let connection = Connection::open(&path).unwrap();
+        connection
+            .execute_batch(
+                "CREATE TABLE preferences (id INTEGER PRIMARY KEY, locale TEXT NOT NULL,
+             accent TEXT NOT NULL, weekly_goal_minutes INTEGER NOT NULL,
+             notifications INTEGER NOT NULL, browser INTEGER NOT NULL);
+             INSERT INTO preferences VALUES (1, 'en', '#123456', 90, 1, 0);
+             PRAGMA user_version = 1;",
+            )
+            .unwrap();
+        drop(connection);
+        let migrated = open(&path).unwrap();
+        assert_eq!(read(&migrated).unwrap().accent, "#123456");
+        let version: u32 = migrated
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .unwrap();
+        assert_eq!(version, 3);
+        let count: u32 = migrated
+            .query_row("SELECT COUNT(*) FROM ctf_sessions", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(count, 0);
+    }
 
     #[test]
     fn reopens_the_same_preferences_from_disk() {
