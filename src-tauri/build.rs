@@ -7,6 +7,14 @@ fn main() {
         "session_list",
         "session_save",
         "timer_checkpoint",
+        "terminal_create",
+        "terminal_write",
+        "terminal_read",
+        "terminal_resize",
+        "terminal_close",
+        "terminal_close_all",
+        "terminal_layout_load",
+        "terminal_layout_save",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(permissions))
         .expect("impossible de configurer les permissions Cylearn");

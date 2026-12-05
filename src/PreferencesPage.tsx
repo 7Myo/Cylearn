@@ -45,7 +45,8 @@ export function PreferencesPage({ initial, labels, onPreview, onSave }: {
       <header className="page-header"><h1>{labels.nav.reglages}</h1></header>
       <form className="settings" onSubmit={(event) => void save(event)}>
         <fieldset className="about pane" disabled={saving}>
-          <legend>{labels.titleAppearance}</legend>
+          <legend className="visually-hidden">{labels.titleAppearance}</legend>
+          <h2 aria-hidden="true">{labels.titleAppearance}</h2>
           <label className="field">{labels.language}
             <select value={draft.locale} onChange={(event) => edit({ locale: event.currentTarget.value as Locale })}>
               <option value="fr">{labels.french}</option>
@@ -74,7 +75,8 @@ export function PreferencesPage({ initial, labels, onPreview, onSave }: {
           {invalidAccent && <p className="inline-error" id="hex-error">{labels.invalidHex}</p>}
         </fieldset>
         <fieldset className="about pane" disabled={saving}>
-          <legend>{labels.training}</legend>
+          <legend className="visually-hidden">{labels.training}</legend>
+          <h2 aria-hidden="true">{labels.training}</h2>
           <label className="field">{labels.goal} ({labels.minutes})
             <input type="number" min="15" max="10080" required value={draft.weeklyGoalMinutes || ""}
               onChange={(event) => edit({ weeklyGoalMinutes: Number(event.currentTarget.value) })} />

@@ -2,11 +2,24 @@
 
 mod platforms;
 mod preferences;
+#[cfg(windows)]
+mod process_group;
 mod sessions;
+mod terminals;
 mod timer;
 
 fn main() {
     tauri::Builder::default()
+        .manage(terminals::Terminals::default())
+        .on_window_event(|window, event| {
+            use tauri::{Emitter, Manager};
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.state::<terminals::Terminals>().has_terminals() {
+                    api.prevent_close();
+                    let _ = window.emit("terminal-close-requested", ());
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             preferences::preferences_read,
             preferences::preferences_save,
@@ -14,8 +27,22 @@ fn main() {
             sessions::session_create,
             sessions::session_list,
             sessions::session_save,
+            terminals::terminal_create,
+            terminals::terminal_write,
+            terminals::terminal_read,
+            terminals::terminal_resize,
+            terminals::terminal_close,
+            terminals::terminal_close_all,
+            terminals::terminal_layout_load,
+            terminals::terminal_layout_save,
             sessions::timer_checkpoint
         ])
-        .run(tauri::generate_context!())
-        .expect("impossible de démarrer Cylearn");
+        .build(tauri::generate_context!())
+        .expect("impossible de démarrer Cylearn")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                use tauri::Manager;
+                let _ = app.state::<terminals::Terminals>().close_all();
+            }
+        });
 }

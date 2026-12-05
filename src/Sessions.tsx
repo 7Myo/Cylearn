@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Check, Clock3, FolderKanban, Pause, Play, Plus, Save } from "lucide-react";
 import type { Copy } from "./copy.ts";
+const TerminalWorkspace = lazy(() => import("./TerminalWorkspace.tsx").then((module) => ({ default: module.TerminalWorkspace })));
 
 type Session = {
   id: number;
@@ -113,31 +115,52 @@ export function Sessions({ labels, notifications }: { labels: Copy; notification
 
   return (
     <>
-      <header className="page-header"><h1>{labels.nav.espaces}</h1></header>
-      <section className="about pane">
-        <button type="button" className="primary" disabled={busy} onClick={() => void create()}>{labels.newSession}</button>
-        {error && <p role="alert">{labels.storageError}</p>}
-        <div className="platforms">
-          {sessions.map((session) => <button type="button" className="secondary" key={session.id} onClick={() => { setRunning(session.runningSince !== null); setDuration(session.durationSeconds / 60); setNotices([]); setCurrent(session); }}>{session.title || `CTF #${session.id}`}</button>)}
+      <header className="page-header session-page-head">
+        <div>
+          <h1>{labels.nav.espaces}</h1>
+          <p>{labels.sessionSubtitle}</p>
         </div>
+        <button type="button" className="primary" disabled={busy} onClick={() => void create()}><Plus size={17} aria-hidden="true" />{labels.newSession}</button>
+      </header>
+      <section className="session-list pane" aria-label={labels.nav.espaces}>
+        {error && <p role="alert" className="inline-error">{labels.storageError}</p>}
+        {sessions.length === 0 ? (
+          <div className="session-list-empty"><FolderKanban size={18} aria-hidden="true" /><span>{labels.noSessions}</span></div>
+        ) : (
+          <div className="session-tabs">
+            {sessions.map((session) => <button type="button" className="session-tab" aria-pressed={current?.id === session.id} key={session.id} onClick={() => { setRunning(session.runningSince !== null); setDuration(session.durationSeconds / 60); setNotices([]); setCurrent(session); }}><FolderKanban size={16} aria-hidden="true" /><span>{session.title || `CTF #${session.id}`}</span>{session.runningSince !== null && <span className="session-live" aria-label={labels.sessionRunning} />}</button>)}
+          </div>
+        )}
       </section>
-      {current && <section className="about pane">
-        <label className="field">{labels.sessionTitle}<input value={current.title} maxLength={200} onChange={(event) => setCurrent({ ...current, title: event.target.value })} /></label>
-        <label className="field">{labels.sessionTarget}<input value={current.target} maxLength={500} onChange={(event) => setCurrent({ ...current, target: event.target.value })} /></label>
-        <label className="field">{labels.sessionObjective}<textarea value={current.objective} maxLength={10000} onChange={(event) => setCurrent({ ...current, objective: event.target.value })} /></label>
-        <p>{labels.elapsed} : {Math.floor(current.elapsedSeconds / 60)} min {current.elapsedSeconds % 60} s</p>
-        <label className="field">{labels.duration}
-          <input type="number" min="1" max="10080" value={duration} disabled={running}
-            onChange={(event) => setDuration(Math.max(1, Math.min(10080, Number(event.target.value) || 1)))}
-            onBlur={() => void updateTimer(current.id, "duration", duration * 60).catch(() => setError(true))} />
-        </label>
-        <button type="button" className="secondary" disabled={Boolean(current.completedAt)} onClick={() => void updateTimer(current.id, running ? "pause" : "start", duration * 60).then((state) => setRunning(state.running)).catch(() => setError(true))}>{running ? labels.pause : labels.start}</button>
-        <div role="status">{notices.map((notice) => <p key={notice}>{notice}</p>)}</div>
-        <div className="platforms">
-          <button type="button" className="secondary" disabled={busy} onClick={() => void save()}>{labels.save}</button>
-          {!current.completedAt && <button type="button" className="secondary" disabled={busy} onClick={() => void finish()}>{labels.finish}</button>}
+      {current && <section className="session-details pane">
+        <div className="session-details-head">
+          <div><p className="session-kicker">{labels.sessionDetails}</p><h2>{current.title || `CTF #${current.id}`}</h2></div>
+          <span className={`session-status ${running ? "is-running" : ""}`}>{current.completedAt ? labels.sessionFinished : running ? labels.sessionRunning : labels.sessionPaused}</span>
+        </div>
+        <div className="session-details-grid">
+          <div className="session-fields">
+            <label className="field">{labels.sessionTitle}<input value={current.title} maxLength={200} onChange={(event) => setCurrent({ ...current, title: event.target.value })} /></label>
+            <label className="field">{labels.sessionTarget}<input value={current.target} maxLength={500} onChange={(event) => setCurrent({ ...current, target: event.target.value })} /></label>
+            <label className="field">{labels.sessionObjective}<textarea value={current.objective} maxLength={10000} onChange={(event) => setCurrent({ ...current, objective: event.target.value })} /></label>
+          </div>
+          <div className="session-timer">
+            <div className="session-timer-label"><Clock3 size={16} aria-hidden="true" />{labels.elapsed}</div>
+            <p className="session-time">{String(Math.floor(current.elapsedSeconds / 3600)).padStart(2, "0")}<span>:</span>{String(Math.floor((current.elapsedSeconds % 3600) / 60)).padStart(2, "0")}<span>:</span>{String(current.elapsedSeconds % 60).padStart(2, "0")}</p>
+            <label className="field">{labels.duration}
+              <input type="number" min="1" max="10080" value={duration} disabled={running}
+                onChange={(event) => setDuration(Math.max(1, Math.min(10080, Number(event.target.value) || 1)))}
+                onBlur={() => void updateTimer(current.id, "duration", duration * 60).catch(() => setError(true))} />
+            </label>
+            <button type="button" className="secondary session-timer-action" disabled={Boolean(current.completedAt)} onClick={() => void updateTimer(current.id, running ? "pause" : "start", duration * 60).then((state) => setRunning(state.running)).catch(() => setError(true))}>{running ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}{running ? labels.pause : labels.start}</button>
+          </div>
+        </div>
+        <div role="status" className="session-notices">{notices.map((notice) => <p key={notice}>{notice}</p>)}</div>
+        <div className="session-actions">
+          <button type="button" className="secondary" disabled={busy} onClick={() => void save()}><Save size={15} aria-hidden="true" />{labels.save}</button>
+          {!current.completedAt && <button type="button" className="secondary" disabled={busy} onClick={() => void finish()}><Check size={15} aria-hidden="true" />{labels.finish}</button>}
         </div>
       </section>}
+      {current && <Suspense fallback={<p role="status">{labels.loading}</p>}><TerminalWorkspace sessionId={current.id} labels={labels} /></Suspense>}
     </>
   );
 }

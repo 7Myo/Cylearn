@@ -1,11 +1,30 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Maximize, Minimize, Minus, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Copy } from "./copy.ts";
 
 export function WindowControls({ labels }: { labels: Copy }) {
   const [fullscreen, setFullscreen] = useState(false);
   const [error, setError] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    listen("terminal-close-requested", () => setConfirmClose(true)).then((off) => {
+      if (disposed) off();
+      else unlisten = off;
+    }).catch(() => { if (!disposed) setError(true); });
+    return () => { disposed = true; unlisten?.(); };
+  }, []);
+
+  useEffect(() => {
+    if (confirmClose && !dialog.current?.open) dialog.current?.showModal();
+  }, [confirmClose]);
 
   async function run(action: "close" | "minimize" | "fullscreen") {
     setError(false);
@@ -22,6 +41,17 @@ export function WindowControls({ labels }: { labels: Copy }) {
     }
   }
 
+  async function closeTerminals() {
+    setClosing(true);
+    try {
+      await invoke("terminal_close_all");
+      await getCurrentWindow().close();
+    } catch {
+      setError(true);
+      setClosing(false);
+    }
+  }
+
   return (
     <div className="titlebar" data-tauri-drag-region>
       <div className="traffic" role="group" aria-label={labels.window}>
@@ -32,6 +62,14 @@ export function WindowControls({ labels }: { labels: Copy }) {
         </button>
       </div>
       {error && <span role="alert" className="window-error">{labels.windowError}</span>}
+      <dialog ref={dialog} className="page-search pane" onClose={() => setConfirmClose(false)}>
+        <p>{labels.terminalExit}</p>
+        {error && <p role="alert" className="inline-error">{labels.windowError}</p>}
+        <div className="platforms">
+          <button type="button" className="secondary" disabled={closing} onClick={() => dialog.current?.close()}>{labels.terminalCancel}</button>
+          <button type="button" className="primary" disabled={closing} onClick={() => void closeTerminals()}>{labels.closeWindow}</button>
+        </div>
+      </dialog>
     </div>
   );
 }

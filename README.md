@@ -34,3 +34,5 @@ Voir [l’architecture et les plateformes](docs/architecture.md) et le [journal 
 L’interface reprend le design de [Worket](https://github.com/Alln13k/Worket) avec autorisation. La police Bricolage Grotesque est distribuée sous [SIL Open Font License 1.1](public/licenses/bricolage-grotesque.txt).
 
 Une session peut être créée depuis Espaces CTF. Son chronomètre continue à fonctionner après la fermeture de Cylearn, jusqu’à sa mise en pause ou la fin de la session. Les alertes s’affichent dans l’application lorsqu’elle fonctionne.
+
+Dans un espace CTF, les terminaux sont créés à la demande. Déplace leur en-tête ou redimensionne leur fenêtre pour organiser la disposition. À la réouverture, Cylearn recrée des shells vides dans la disposition enregistrée. Fermer Cylearn arrête les processus des terminaux sous Windows. Utilise les commandes uniquement dans des environnements autorisés.

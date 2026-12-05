@@ -1,5 +1,25 @@
 # Journal des versions
 
+## 0.4.0
+
+- Terminaux interactifs indépendants dans chaque espace CTF, avec déplacement, redimensionnement, affichage côte à côte ou superposé.
+- Restauration de la disposition des terminaux à la réouverture d’une session. De nouveaux shells sont créés au redémarrage.
+- Confirmation avant la fermeture d’un terminal ou de Cylearn lorsque des terminaux sont ouverts.
+- Harmonisation des espaces CTF, des réglages et de la page À propos avec l’interface sombre de Cylearn.
+
+### Validation
+
+- Sept tests Rust, dont deux terminaux indépendants, redimensionnement et arrêt d’un processus enfant sous Windows, ainsi que quatre tests TypeScript.
+- Parcours Windows 11 de deux terminaux, saisie interactive, isolation, disposition, confirmation, réouverture et arrêt brutal de l’application.
+- Compilation et audit des dépendances. Les paquets non maintenus signalés par RustSec sont documentés dans la V0.3.
+
+### Limites
+
+- Huit terminaux au maximum peuvent être ouverts simultanément dans l’application.
+- La disposition est conservée. L’historique des shells et les processus terminés ne sont pas restaurés.
+- Windows 10, Arch et Kali ne sont pas validés graphiquement. Les processus Linux détachés de leur groupe de terminal peuvent nécessiter une fermeture manuelle.
+- L’installateur Windows n’est pas signé.
+
 ## 0.3.0
 
 - Création immédiate d’espaces CTF, édition des informations principales et reprise des sessions enregistrées localement.

@@ -95,7 +95,7 @@ try {
   const english = await evaluate("document.documentElement.lang === 'en'");
   async function expectHeading(french, translation) {
     const heading = english ? translation : french;
-    await eventually(async () => (await evaluate("document.querySelector('main h1')?.textContent")) === heading);
+    await eventually(async () => (await evaluate("Array.from(document.querySelectorAll('main h1')).find(element => element.getClientRects().length)?.textContent")) === heading);
     console.log(`Écran vérifié : ${heading}`);
   }
 
@@ -109,16 +109,16 @@ try {
   await eventually(async () => (await evaluate("document.querySelector('.about dd')?.textContent")) === `v${version}`);
   console.log(`Version native vérifiée : v${version}`);
   await click(".search-trigger");
-  await eventually(async () => await evaluate("document.querySelector('dialog').open"));
+  await eventually(async () => await evaluate("document.querySelector('dialog:has(.search-input)').open"));
   await evaluate(`(() => {
-    const input = document.querySelector("dialog input");
+    const input = document.querySelector("dialog:has(.search-input) input");
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "CTF");
     input.dispatchEvent(new Event("input", { bubbles: true }));
   })()`);
-  await eventually(async () => (await evaluate("document.querySelectorAll('dialog li').length")) === 1);
+  await eventually(async () => (await evaluate("document.querySelectorAll('dialog:has(.search-input) li').length")) === 1);
   await click("dialog a[href='#espaces']");
   await expectHeading("Espaces CTF", "CTF workspaces");
-  assert.equal(await evaluate("document.querySelector('dialog').open"), false);
+  assert.equal(await evaluate("document.querySelector('dialog:has(.search-input)').open"), false);
   console.log("Filtrage et navigation dans la recherche vérifiés");
 
   await click("nav a[href='#accueil']");

@@ -17,6 +17,16 @@
     "allow-session-create",
     "allow-session-list",
     "allow-session-save",
-    "allow-timer-checkpoint"
+    "allow-timer-checkpoint",
+    "allow-terminal-create",
+    "allow-terminal-write",
+    "allow-terminal-read",
+    "allow-terminal-resize",
+    "allow-terminal-close",
+    "allow-terminal-layout-load",
+    "allow-terminal-layout-save",
+    "allow-terminal-close-all",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
   ]
 }

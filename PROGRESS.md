@@ -1,9 +1,11 @@
 # Progression Cylearn
 
-Dernier jalon publié : V0.2.0, commit cbcf0ab sur main. CI Windows Server et Ubuntu validée.
+Jalon V0.4.0 validé sous Windows 11, publication en cours : https://github.com/7Myo/Cylearn/releases/tag/v0.4.0
 
-V0.3 en cours : sessions SQLite, chronomètre et alertes persistants, bouton GitHub, tableau de bord alimenté par les sessions. Les tests Rust et frontend passent. Une installation NSIS x64 et un parcours Windows 11 ont vérifié le changement de session, une alerte sur une autre page et la reprise sans répétition après redémarrage. Le bouton GitHub a été activé sans erreur signalée par le système. Un build propre est en cours avant une nouvelle validation de l’installateur.
+Tests : sept tests Rust, quatre tests TypeScript, Clippy, audit npm sans vulnérabilité, build propre NSIS. Installateur 0.4.0 x64 installé et lancé : navigation, deux terminaux indépendants, saisie, redimensionnement, confirmation, disposition après redémarrage, arrêt brutal et terminaison des processus. Bouton GitHub accepté par le système. Données préexistantes et préférences comparées à une sauvegarde et conservées.
 
-Limites : les temps hebdomadaires sont attribués à la semaine de création de chaque session. Les alertes s’affichent lorsque Cylearn fonctionne. Windows 10, Arch et Kali ne sont pas validés graphiquement. L’interface conserve React/TypeScript, sa migration vers Rust reste à faire.
+Installateur non signé. SHA-256 : 242fda82144b78e11af89ebab8791574bc5e6a9e46d85678f9e0a9c7c9adfe77.
 
-Prochaine action : achever le build propre, tester l’installateur produit, contrôler les fichiers publiés puis créer le commit et la release v0.3.0 avec le fichier .exe. Ensuite commencer les terminaux V0.4.
+Style harmonisé à partir des sources Worket autorisées par le mainteneur. Interface encore React/TypeScript et xterm ; migration progressive vers Rust à poursuivre. Windows 10, Arch et Kali non validés graphiquement. Huit terminaux simultanés ; reprise de disposition avec de nouveaux shells.
+
+Prochaine action : vérifier la publication V0.4 et la CI, puis V0.5 carnet de notes et historique avec migration progressive de l’interface Rust. Objectif V0.9 toujours actif, aucun passage en V1.

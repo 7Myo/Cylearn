@@ -51,7 +51,7 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
             INSERT INTO preferences VALUES (1, 'fr', '#3D9BFF', 120, 1, 1);
             PRAGMA user_version = 1;",
         )?,
-        1..=3 => {}
+        1..=4 => {}
         _ => return Err(rusqlite::Error::InvalidQuery),
     }
     if schema < 2 {
@@ -74,6 +74,20 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
              ALTER TABLE ctf_sessions ADD COLUMN running_since INTEGER;
              ALTER TABLE ctf_sessions ADD COLUMN alert_mask INTEGER NOT NULL DEFAULT 0;
              PRAGMA user_version = 3;",
+        )?;
+    }
+    if schema < 4 {
+        transaction.execute_batch(
+            "CREATE TABLE terminal_layouts (
+                session_id INTEGER NOT NULL REFERENCES ctf_sessions(id) ON DELETE CASCADE,
+                position INTEGER NOT NULL,
+                x INTEGER NOT NULL,
+                y INTEGER NOT NULL,
+                width INTEGER NOT NULL,
+                height INTEGER NOT NULL,
+                PRIMARY KEY(session_id, position)
+            );
+            PRAGMA user_version = 4;",
         )?;
     }
     transaction.commit()?;
@@ -167,7 +181,7 @@ mod tests {
         let version: u32 = migrated
             .pragma_query_value(None, "user_version", |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 3);
+        assert_eq!(version, 4);
         let count: u32 = migrated
             .query_row("SELECT COUNT(*) FROM ctf_sessions", [], |row| row.get(0))
             .unwrap();

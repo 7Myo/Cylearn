@@ -1,7 +1,7 @@
 import "@fontsource-variable/bricolage-grotesque";
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
-import { ArrowDownRight, ChevronRight, FolderKanban, Home as HomeIcon, Info, Search, Settings } from "lucide-react";
+import { ArrowDownRight, ChevronRight, ExternalLink, FolderKanban, Home as HomeIcon, Info, Search, Settings } from "lucide-react";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { copy, type Copy } from "./copy.ts";
@@ -124,7 +124,7 @@ function App() {
         <div className="page">
           {backgroundNotices.length > 0 && <div role="status" className="about pane">{backgroundNotices.map((notice, index) => <p key={index}>{notice}</p>)}</div>}
           {route === "accueil" && <Dashboard labels={labels} weeklyGoal={preferences?.weeklyGoalMinutes} />}
-          {route === "espaces" && <Sessions labels={labels} notifications={preferences?.notifications ?? true} />}
+          <div hidden={route !== "espaces"}><Sessions labels={labels} notifications={preferences?.notifications ?? true} /></div>
           {route === "a-propos" && <About labels={labels} version={version} />}
           {route === "reglages" && (preferences
             ? <PreferencesPage initial={preferences} labels={labels} onPreview={setPreview} onSave={save} />
@@ -210,10 +210,11 @@ function About({ labels, version }: { labels: Copy; version?: string }) {
     <>
       <header className="page-header"><h1>{labels.nav["a-propos"]}</h1></header>
       <section className="about pane" aria-labelledby="about-heading">
-        <h2 id="about-heading">Cylearn</h2>
-        <button type="button" className="secondary" onClick={() => void openGithub()}>GitHub</button>
+        <div className="about-heading">
+          <div><h2 id="about-heading">Cylearn</h2><p>{labels.about}</p></div>
+          <button type="button" className="secondary" onClick={() => void openGithub()}><ExternalLink size={16} aria-hidden="true" />GitHub</button>
+        </div>
         {openError && <p role="alert" className="inline-error">{labels.platformError}</p>}
-        <p>{labels.about}</p>
         <dl><div><dt>{labels.version}</dt><dd>{version === "" ? labels.versionError : version ?? labels.loading}</dd></div><div><dt>{labels.license}</dt><dd>MIT</dd></div></dl>
       </section>
     </>
