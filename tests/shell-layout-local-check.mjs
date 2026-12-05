@@ -95,13 +95,13 @@ try {
   const english = await evaluate("document.documentElement.lang === 'en'");
   async function expectHeading(french, translation) {
     const heading = english ? translation : french;
-    await eventually(async () => (await evaluate("Array.from(document.querySelectorAll('main h1')).find(element => element.getClientRects().length)?.textContent")) === heading);
+    await eventually(async () => (await evaluate("Array.from(document.querySelectorAll('main h1')).find(element => element.getClientRects().length)?.innerText")) === heading);
     console.log(`Écran vérifié : ${heading}`);
   }
 
   await expectHeading("Tout commence ici.", "It starts here.");
   await click("main a[href='#espaces']");
-  await expectHeading("Espaces CTF", "CTF workspaces");
+  await expectHeading("Capture the Flag", "Capture the Flag");
   assert.equal(await evaluate("document.querySelector('nav [aria-current=page]').getAttribute('href')"), "#espaces");
   await click("nav a[href='#a-propos']");
   await expectHeading("À propos", "About");
@@ -117,7 +117,7 @@ try {
   })()`);
   await eventually(async () => (await evaluate("document.querySelectorAll('dialog:has(.search-input) li').length")) === 1);
   await click("dialog a[href='#espaces']");
-  await expectHeading("Espaces CTF", "CTF workspaces");
+  await expectHeading("Capture the Flag", "Capture the Flag");
   assert.equal(await evaluate("document.querySelector('dialog:has(.search-input)').open"), false);
   console.log("Filtrage et navigation dans la recherche vérifiés");
 

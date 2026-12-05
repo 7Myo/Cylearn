@@ -216,3 +216,14 @@ kbd { border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; font: 1
 .tool-card .platforms { margin-top: auto; padding-top: 16px; }
 .tool-example { padding: 12px; border: 1px solid var(--line); border-radius: 9px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--glass-thin); }
 .tool-favorite[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent); }
+
+.ctf-short { display: none; }
+@media (max-width: 900px) { .ctf-full { display: none; } .ctf-short { display: inline; } }
+
+.tool-heading { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.tool-logo { display: block; width: 36px; height: 36px; object-fit: contain; flex: none; }
+.rootme-panel { display: grid; gap: 16px; max-width: 760px; margin-top: 20px; }
+.rootme-panel .field { justify-items: stretch; }
+.rootme-panel .field input { width: 100%; }
+.rootme-panel .rootme-id { max-width: 180px; }
+.rootme-result:empty { display: none; }

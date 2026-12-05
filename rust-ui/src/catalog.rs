@@ -76,16 +76,7 @@ impl Catalog {
     pub fn new(root: Element, english: bool) -> Result<Catalog, JsValue> {
         let listeners = Rc::new(RefCell::new(Vec::new()));
         let alive = Rc::new(RefCell::new(true));
-        element(
-            &root,
-            "h1",
-            "page-header",
-            if english {
-                "Tool catalog"
-            } else {
-                "Catalogue d’outils"
-            },
-        )?;
+        element(&root, "h1", "page-header", "Toolbox")?;
         let controls = element(&root, "div", "about pane catalog-controls", "")?;
         let search = element(
             &element(
@@ -185,7 +176,13 @@ impl Catalog {
                         "data-favorite",
                         if tool.favorite { "true" } else { "false" },
                     )?;
-                    element(&card, "h2", "", &tool.name)?;
+                    let heading = element(&card, "div", "tool-heading", "")?;
+                    let logo = element(&heading, "img", "tool-logo", "")?;
+                    logo.set_attribute("src", &format!("/tool-logos/{}.png", tool.id))?;
+                    logo.set_attribute("alt", &format!("{} — logo officiel", tool.name))?;
+                    logo.set_attribute("width", "36")?;
+                    logo.set_attribute("height", "36")?;
+                    element(&heading, "h2", "", &tool.name)?;
                     element(&card, "p", "", &tool.description)?;
                     element(&card, "p", "tool-platforms", &tool.platforms)?;
                     element(&card, "pre", "tool-example", &tool.example)?;

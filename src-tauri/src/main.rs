@@ -7,14 +7,17 @@ mod platforms;
 mod preferences;
 #[cfg(windows)]
 mod process_group;
+mod rootme;
 mod sessions;
 mod terminals;
 mod timer;
+mod vault;
 
 fn main() {
     tauri::Builder::default()
         .manage(terminals::Terminals::default())
         .manage(install::InstallState::default())
+        .manage(rootme::RootMeState::default())
         .on_window_event(|window, event| {
             use tauri::{Emitter, Manager};
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -35,6 +38,11 @@ fn main() {
             catalog::tool_catalog,
             catalog::tool_favorite,
             catalog::tool_open,
+            rootme::rootme_preview,
+            rootme::rootme_import,
+            rootme::rootme_key_present,
+            rootme::rootme_key_save,
+            rootme::rootme_key_delete,
             notes::note_read,
             notes::note_save,
             preferences::preferences_read,

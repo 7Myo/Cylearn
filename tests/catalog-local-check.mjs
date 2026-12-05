@@ -95,13 +95,13 @@ try {
   const english = await evaluate("document.documentElement.lang === 'en'");
   async function expectHeading(french, translation) {
     const heading = english ? translation : french;
-    await eventually(async () => (await evaluate("Array.from(document.querySelectorAll('main h1')).find(element => element.getClientRects().length)?.textContent")) === heading);
+    await eventually(async () => (await evaluate("Array.from(document.querySelectorAll('main h1')).find(element => element.getClientRects().length)?.innerText")) === heading);
     console.log(`Écran vérifié : ${heading}`);
   }
 
   await expectHeading("Tout commence ici.", "It starts here.");
   await click("main a[href='#espaces']");
-  await expectHeading("Espaces CTF", "CTF workspaces");
+  await expectHeading("Capture the Flag", "Capture the Flag");
   assert.equal(await evaluate("document.querySelector('nav [aria-current=page]').getAttribute('href')"), "#espaces");
   await click("nav a[href='#a-propos']");
   await expectHeading("À propos", "About");
@@ -117,7 +117,7 @@ try {
   })()`);
   await eventually(async () => (await evaluate("document.querySelectorAll('dialog:has(.search-input) li').length")) === 1);
   await click("dialog a[href='#espaces']");
-  await expectHeading("Espaces CTF", "CTF workspaces");
+  await expectHeading("Capture the Flag", "Capture the Flag");
   assert.equal(await evaluate("document.querySelector('dialog:has(.search-input)').open"), false);
   console.log("Filtrage et navigation dans la recherche vérifiés");
 
@@ -141,7 +141,14 @@ try {
 
 
   await click("nav a[href='#outils']");
-  await expectHeading("Catalogue d’outils", "Tool catalog");
+  await send("Emulation.setDeviceMetricsOverride", { width: 760, height: 840, deviceScaleFactor: 1, mobile: false });
+  await click("nav a[href='#espaces']");
+  await expectHeading("CTF", "CTF");
+  assert.equal(await evaluate(`document.querySelector("nav a[href='#espaces']").innerText`), "CTF");
+  await send("Emulation.clearDeviceMetricsOverride");
+  await expectHeading("Capture the Flag", "Capture the Flag");
+  await click("nav a[href='#outils']");
+  await expectHeading("Toolbox", "Toolbox");
   await eventually(async () => (await evaluate("document.querySelectorAll('.tool-card').length")) === 4);
   await evaluate(`(() => {
     const field = document.querySelector('.tool-search');
@@ -155,6 +162,8 @@ try {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, '');
     field.dispatchEvent(new Event('input', { bubbles: true }));
   })()`);
+  await eventually(async () => await evaluate("Array.from(document.querySelectorAll('.tool-logo')).length === 4 && Array.from(document.querySelectorAll('.tool-logo')).every(image => image.complete && image.naturalWidth > 0)"));
+  console.log("Quatre logos officiels chargés ; libellé CTF à largeur réduite vérifié.");
   const favorite = '.tool-card[data-id="wireshark"] .tool-favorite';
   const initial = await evaluate(`document.querySelector(${JSON.stringify(favorite)}).getAttribute('aria-pressed')`);
   await click(favorite);
@@ -169,11 +178,12 @@ try {
   await eventually(async () => await evaluate("Boolean(document.querySelector('.install-dialog[open]'))"));
   assert.ok(await evaluate("document.querySelector('.install-command').textContent.includes('--id WiresharkFoundation.Wireshark --exact --source winget')"));
   assert.ok(await evaluate("document.querySelector('.install-terms').textContent.includes('COPYING')"));
+  await click('.install-cancel');
+  assert.equal(await evaluate("document.querySelector('.install-dialog').open"), false);
   if (process.env.CYLEARN_CATALOG_IMAGE) {
     await writeFile(process.env.CYLEARN_CATALOG_IMAGE, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
   }
-  await click('.install-cancel');
-  assert.equal(await evaluate("document.querySelector('.install-dialog').open"), false);
+
   console.log("Catalogue Rust, recherche, favoris et annulation de l’installation vérifiés. Aucun outil installé par ce test.");
   const closed = once(child, "exit", { signal: AbortSignal.timeout(8000) });
   await click(".traffic-close");

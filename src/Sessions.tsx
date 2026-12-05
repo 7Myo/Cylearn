@@ -69,6 +69,22 @@ export function Sessions({ labels, notifications }: { labels: Copy; notification
 
   useEffect(() => { void refresh(); }, []);
 
+  useEffect(() => {
+    let active = true;
+    const imported = (event: Event) => {
+      const id: unknown = (event as CustomEvent).detail;
+      if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 1) return;
+      void invoke<Session[]>("session_list").then((items) => {
+        if (!active) return;
+        setSessions(items);
+        const session = items.find((item) => item.id === id);
+        if (session) { setCurrent(session); setRunning(session.runningSince !== null); setDuration(session.durationSeconds / 60); setNotices([]); }
+      }).catch(() => { if (active) setError(true); });
+    };
+    window.addEventListener("cylearn-session-created", imported);
+    return () => { active = false; window.removeEventListener("cylearn-session-created", imported); };
+  }, []);
+
   async function create() {
     setBusy(true);
     try {
@@ -118,7 +134,7 @@ export function Sessions({ labels, notifications }: { labels: Copy; notification
     <>
       <header className="page-header session-page-head">
         <div>
-          <h1>{labels.nav.espaces}</h1>
+          <h1><span className="ctf-full">Capture the Flag</span><span className="ctf-short">CTF</span></h1>
           <p>{labels.sessionSubtitle}</p>
         </div>
         <button type="button" className="primary" disabled={busy} onClick={() => void create()}><Plus size={17} aria-hidden="true" />{labels.newSession}</button>

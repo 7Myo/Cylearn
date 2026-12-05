@@ -1,5 +1,25 @@
 # Journal des versions
 
+## 0.7.0
+
+- Intégration Root-Me facultative : clé conservée dans le coffre Windows, aperçu de challenge demandé explicitement, puis création confirmée d’une nouvelle session.
+- Refus des redirections, plafonnement des réponses et validation des données ; les descriptions restent du texte sans HTML actif.
+- Tableau de bord migré vers Rust/WASM avec statistiques locales et temps total.
+- Toolbox et Capture the Flag, abrégé CTF en fenêtre étroite ; quatre logos officiels embarqués avec sources et licences.
+
+### Validation
+
+- Quinze tests Rust standard, test séparé du coffre Windows, quatre tests TypeScript, Clippy natif/WASM.
+- Tests HTTP locaux de format, limites, authentification refusée et redirection ; import persistant sans modification des sessions existantes.
+- Parcours Windows de la configuration Root-Me sans clé, de navigation, de recherche, de largeur réduite et des logos officiels.
+
+### Limites
+
+- Aucun accès Root-Me authentifié réel testé faute de clé utilisateur ; les tests HTTP utilisent un serveur local.
+- Coffre système disponible sous Windows ; sous Linux, l’intégration affiche une indisponibilité explicite et ne stocke aucune clé en clair.
+- Vue web intégrée reportée : API enfant Tauri instable et isolation non validée. Aucune fenêtre de navigateur séparée en remplacement.
+- Interface Rust encore partielle. Windows 10, Arch et Kali non validés graphiquement. Installateur non signé.
+
 ## 0.6.0
 
 - Choix PowerShell ou CMD par terminal sous Windows, conservé dans la disposition.

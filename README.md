@@ -42,3 +42,5 @@ Dans un espace CTF, les terminaux sont créés à la demande. Déplace leur en-t
 Sous Windows, choisis PowerShell ou CMD avant de créer un terminal. Ce choix est conservé avec sa disposition. Le catalogue propose recherche, catégories, favoris locaux, exemples pédagogiques et liens officiels. Les exemples affichés ne sont jamais exécutés automatiquement.
 
 L’installation de Wireshark via WinGet est proposée sous Windows après présentation du plan et confirmation. Termine ou annule l’installateur interactif avant de fermer Cylearn. Les autres outils renvoient à leur source officielle. Consulte les [limites de l’installation](docs/tool-installation.md).
+
+Les logos officiels de la Toolbox sont embarqués sans modification. Leurs [sources et attributions](public/tool-logos/SOURCES.md) et licences tierces sont fournies avec les ressources.

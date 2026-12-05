@@ -1,11 +1,11 @@
 # Progression Cylearn
 
-V0.6.0 validée sous Windows 11 ; publication en cours : https://github.com/7Myo/Cylearn/releases/tag/v0.6.0
+V0.7.0 validée sous Windows 11 ; publication en cours : https://github.com/7Myo/Cylearn/releases/tag/v0.7.0
 
-Catalogue Rust/WASM : recherche, catégories, favoris, exemples et sites officiels. Plan d’installation Wireshark via WinGet avec consentement explicite ; installation réelle de Wireshark non effectuée pendant les essais. PowerShell et CMD créés, fermés et restaurés après redémarrage. Carnet conservé à la demande du mainteneur.
+Tests : quinze tests Rust standard, test du coffre Windows exécuté séparément, quatre tests TypeScript, Clippy natif/WASM, audit npm et RustSec (avertissement chrono déjà documenté). Installateur propre 0.7.0 installé/lancé : tableau de bord Rust, navigation, Root-Me sans clé, logos, recherche/CTF à largeur réduite, PowerShell/CMD et notes après redémarrage. Sessions et préférences conservées après comparaison SQLite. Installateur non signé, SHA-256 be0c90bdb78030eb32c6c093ced995c8d9a46140bf1982a66a7830b47b870885.
 
-Tests : onze tests Rust, quatre tests TypeScript, Clippy natif/WASM, audit npm et audit Rust UI. Build propre et installateur 0.6.0 installé/lancé sous Windows 11 : catalogue, plan et annulation, PowerShell/CMD, notes après redémarrage et conservation des données après migration SQLite 7. Installateur non signé, SHA-256 573a7f569350686f1a76a13b00f19689f334e82a95cd01c0f49f8ba3fa51c407.
+Limites : Root-Me authentifié réel non testé faute de clé ; tests HTTP sur serveur local. Coffre Linux non implémenté, erreur explicite sans stockage en clair. Vue web enfant reportée, API Tauri instable et isolation non validée. Windows 10, Arch et Kali non validés graphiquement. V0.6 et sa CI Windows/Ubuntu réussies.
 
-V0.5 publiée et CI Windows/Ubuntu réussie. Prochaine action : vérifier publication/CI V0.6, puis V0.7 intégration Root-Me et décision de report de la vue web enfant Tauri encore instable. Documentation officielle consultée : api.www.root-me.org exige une clé API/cookie ; aucune clé utilisateur disponible et aucune connexion utilisateur exécutée.
+Prochaine action : vérifier publication/CI V0.7, puis assistant de conseil facultatif V0.8, consolidation V0.9 et demande V0.9.1. La nouvelle consigne Rust privilégie les préférences, la validation des fiches et l’index de recherche ; conserver le rendu existant quand une réécriture n’améliore rien. Nouveau code applicatif sans commentaires, sauf mentions de licence.
 
-Avant V0.9 : terminer la migration de toute la logique d’interface React/TypeScript vers Rust, traiter l’affichage du terminal xterm, intégrer les ressources visuelles du catalogue et consolider sécurité/performance. IA facultative de conseil, sans commandes. Windows 10, Arch et Kali non validés graphiquement. Aucune V1.
+V0.9.1 préparatoire, non livrée : matrices locales docs/v0.9.1-toolbox-review.md et docs/v0.9.1-appearance-review.md ; huit palettes extraites dans src-tauri/resources/theme-presets.json. Aucun audit distinct, confirmation du mainteneur. À réaliser : Toolbox élargie et fiches cliquables sourcées, thèmes Worket complets, avatar GitHub/7Myo/lien centrés avec dernière image hors ligne. Vérifier les installations chez l’éditeur, aucun script distant exécuté. Aucune V1.

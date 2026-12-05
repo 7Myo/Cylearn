@@ -9,3 +9,5 @@ Prérequis de compilation supplémentaires : `rustup target add wasm32-unknown-u
 Inventaire restant après V0.5 : `main.tsx` (navigation et cadre), `Dashboard.tsx`, `PreferencesPage.tsx`, `Sessions.tsx` et `WindowControls.tsx` restent en React/TypeScript. `TerminalWorkspace.tsx` gère encore xterm et sa disposition. `copy.ts`, `navigation.ts` et `preferences.ts` portent encore leurs modèles et libellés. Les scripts Node de build et de tests sont de l’outillage, pas de la logique applicative. Ces modules doivent être migrés progressivement en conservant les parcours Windows. La migration complète n’est pas encore livrée.
 
 La V0.6 ajoute le catalogue et le dialogue de confirmation d’installation en Rust/WASM. Le montage transitoire reste dans src/Notebook.tsx. Les permissions natives d’installation et la gestion du processus WinGet sont en Rust.
+
+La V0.7 ajoute le tableau de bord (rendu, statistiques et actions) et le panneau Root-Me en Rust/WASM. src/Dashboard.tsx ne contient plus que le montage transitoire. Les glyphes partagés de Lucide conservent leur licence dans public/licenses/Lucide.txt.

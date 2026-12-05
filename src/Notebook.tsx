@@ -1,8 +1,40 @@
 import { useEffect, useRef, useState } from "react";
-import init, { Notebook as RustNotebook, History as RustHistory, Catalog as RustCatalog } from "./rust-ui/cylearn_ui.js";
+import init, { Notebook as RustNotebook, History as RustHistory, Catalog as RustCatalog, RootMePanel as RustRootMePanel, Dashboard as RustDashboard } from "./rust-ui/cylearn_ui.js";
 import wasmUrl from "./rust-ui/cylearn_ui_bg.wasm?url";
 
 let ready: Promise<unknown> | undefined;
+export function RustDashboardView({ english, weeklyGoal }: { english: boolean; weeklyGoal: number }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    let view: RustDashboard | undefined;
+    ready ??= init({ module_or_path: wasmUrl });
+    void ready.then(() => {
+      if (active && host.current) view = new RustDashboard(host.current, english, weeklyGoal);
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; view?.free(); };
+  }, [english, weeklyGoal]);
+  return <>{failed && <p role="alert">{english ? "Dashboard unavailable." : "Accueil indisponible."}</p>}<div ref={host} /></>;
+}
+
+export function RootMeSettings({ english }: { english: boolean }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    let view: RustRootMePanel | undefined;
+    ready ??= init({ module_or_path: wasmUrl });
+    void ready.then(() => {
+      if (active && host.current) view = new RustRootMePanel(host.current, english, (id: number) => {
+        window.dispatchEvent(new CustomEvent("cylearn-session-created", { detail: id }));
+        location.hash = "#espaces";
+      });
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; view?.free(); };
+  }, [english]);
+  return <>{failed && <p role="alert">Root-Me unavailable</p>}<div ref={host} /></>;
+}
 export function Catalog({ english }: { english: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);

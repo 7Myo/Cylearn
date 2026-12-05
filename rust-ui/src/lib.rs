@@ -3,8 +3,12 @@ use wasm_bindgen::{prelude::*, JsCast};
 use wasm_bindgen_futures::{spawn_local, JsFuture};
 use web_sys::{Element, HtmlButtonElement, HtmlTextAreaElement};
 mod catalog;
+mod dashboard;
 mod installation;
+mod rootme;
 pub use catalog::Catalog;
+pub use dashboard::Dashboard;
+pub use rootme::RootMePanel;
 
 #[wasm_bindgen(module = "/bridge.js")]
 extern "C" {

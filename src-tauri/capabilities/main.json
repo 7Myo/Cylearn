@@ -34,6 +34,11 @@
     "allow-tool-favorite",
     "allow-tool-open",
     "allow-tool-install-plan",
-    "allow-tool-install"
+    "allow-tool-install",
+    "allow-rootme-key-present",
+    "allow-rootme-key-save",
+    "allow-rootme-key-delete",
+    "allow-rootme-preview",
+    "allow-rootme-import"
   ]
 }

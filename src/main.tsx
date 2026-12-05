@@ -100,7 +100,7 @@ function App() {
     const Icon = icons[destination];
     return (
       <a key={destination} href={`#${destination}`} aria-current={route === destination ? "page" : undefined}>
-        <Icon size={17} aria-hidden="true" />{labels.nav[destination]}
+        <Icon size={17} aria-hidden="true" />{destination === "espaces" ? <><span className="ctf-full">Capture the Flag</span><span className="ctf-short">CTF</span></> : labels.nav[destination]}
       </a>
     );
   }
@@ -164,7 +164,7 @@ function PageSearch({ labels, onNavigate }: { labels: Copy; onNavigate: () => vo
     return () => window.removeEventListener("keydown", keyboardShortcut);
   }, []);
 
-  const results = routes.filter((route) => normalized(labels.nav[route]).includes(normalized(query.trim())));
+  const results = routes.filter((route) => normalized(`${labels.nav[route]} ${route === "espaces" ? "CTF" : route === "outils" ? "outils tools" : ""}`).includes(normalized(query.trim())));
 
   return (
     <>

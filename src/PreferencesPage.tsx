@@ -1,3 +1,4 @@
+import { RootMeSettings } from "./Notebook.tsx";
 import { useState, type FormEvent } from "react";
 import type { Copy } from "./copy.ts";
 import { validAccent, type Locale, type Preferences } from "./preferences.ts";
@@ -92,6 +93,7 @@ export function PreferencesPage({ initial, labels, onPreview, onSave }: {
           {message === "error" && <span role="alert" className="inline-error">{labels.saveError}</span>}
         </div>
       </form>
+      <RootMeSettings english={labels.nav.accueil === "Home"} />
     </>
   );
 }
