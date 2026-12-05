@@ -10,7 +10,17 @@ export function WindowControls({ labels }: { labels: Copy }) {
   const [error, setError] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [installationActive, setInstallationActive] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    listen("installation-active", () => setInstallationActive(true)).then((off) => {
+      if (disposed) off(); else unlisten = off;
+    }).catch(() => setError(true));
+    return () => { disposed = true; unlisten?.(); };
+  }, []);
 
   useEffect(() => {
     let disposed = false;
@@ -62,6 +72,7 @@ export function WindowControls({ labels }: { labels: Copy }) {
         </button>
       </div>
       {error && <span role="alert" className="window-error">{labels.windowError}</span>}
+      {installationActive && <span role="status" className="window-error">{labels.nav.accueil === "Home" ? "Finish the tool installation before closing Cylearn." : "Termine l’installation de l’outil avant de fermer Cylearn."}</span>}
       <dialog ref={dialog} className="page-search pane" onClose={() => setConfirmClose(false)}>
         <p>{labels.terminalExit}</p>
         {error && <p role="alert" className="inline-error">{labels.windowError}</p>}

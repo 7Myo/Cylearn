@@ -78,17 +78,29 @@ pub struct TerminalOutput {
     exited: bool,
 }
 
-fn shell() -> Result<CommandBuilder, &'static str> {
+fn shell(kind: &str) -> Result<CommandBuilder, &'static str> {
+    if !matches!(kind, "system" | "powershell" | "cmd") {
+        return Err("invalidShell");
+    }
     #[cfg(windows)]
-    let executable = std::env::var_os("SystemRoot")
-        .map(std::path::PathBuf::from)
-        .map(|path| {
-            path.join("System32")
+    let executable = {
+        let system = std::env::var_os("SystemRoot")
+            .map(std::path::PathBuf::from)
+            .ok_or("terminalUnavailable")?
+            .join("System32");
+        if kind == "cmd" {
+            system.join("cmd.exe")
+        } else {
+            system
                 .join("WindowsPowerShell")
                 .join("v1.0")
                 .join("powershell.exe")
-        })
-        .ok_or("terminalUnavailable")?;
+        }
+    };
+    #[cfg(unix)]
+    if kind != "system" {
+        return Err("shellUnsupported");
+    }
     #[cfg(unix)]
     let executable = std::env::var_os("SHELL")
         .map(std::path::PathBuf::from)
@@ -100,7 +112,7 @@ fn shell() -> Result<CommandBuilder, &'static str> {
     Ok(CommandBuilder::new(executable))
 }
 
-fn create_process() -> Result<Terminal, &'static str> {
+fn create_process(kind: &str) -> Result<Terminal, &'static str> {
     let pair = native_pty_system()
         .openpty(PtySize {
             rows: 24,
@@ -120,7 +132,7 @@ fn create_process() -> Result<Terminal, &'static str> {
     #[allow(unused_mut)]
     let mut child = pair
         .slave
-        .spawn_command(shell()?)
+        .spawn_command(shell(kind)?)
         .map_err(|_| "terminalUnavailable")?;
     #[cfg(windows)]
     let group = match crate::process_group::ProcessGroup::attach(child.as_ref()) {
@@ -175,7 +187,11 @@ fn create_process() -> Result<Terminal, &'static str> {
 }
 
 #[tauri::command]
-pub async fn terminal_create(app: AppHandle, session_id: i64) -> Result<u64, &'static str> {
+pub async fn terminal_create(
+    app: AppHandle,
+    session_id: i64,
+    kind: Option<String>,
+) -> Result<u64, &'static str> {
     if session_id < 1 {
         return Err("invalidSession");
     }
@@ -196,7 +212,7 @@ pub async fn terminal_create(app: AppHandle, session_id: i64) -> Result<u64, &'s
         if slots.len() >= MAX_TERMINALS {
             return Err("terminalLimit");
         }
-        let terminal = create_process()?;
+        let terminal = create_process(kind.as_deref().unwrap_or("system"))?;
         let id = state.next.fetch_add(1, Ordering::Relaxed) + 1;
         slots.insert(id, terminal);
         Ok(id)
@@ -289,9 +305,15 @@ pub async fn terminal_close_all(app: AppHandle) -> Result<(), &'static str> {
         .map_err(|_| "terminalUnavailable")?
 }
 
+fn default_shell() -> String {
+    "system".to_owned()
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct LayoutEntry {
+    #[serde(default = "default_shell")]
+    kind: String,
     x: u16,
     y: u16,
     width: u16,
@@ -308,10 +330,10 @@ pub async fn terminal_layout_load(
     }
     spawn_blocking(move || {
         let db = open(&database_path(&app)?).map_err(|_| "storageUnavailable")?;
-        let mut query = db.prepare("SELECT x,y,width,height FROM terminal_layouts WHERE session_id=?1 ORDER BY position")
+        let mut query = db.prepare("SELECT x,y,width,height,kind FROM terminal_layouts WHERE session_id=?1 ORDER BY position")
             .map_err(|_| "storageUnavailable")?;
         let rows = query.query_map([session_id], |row| Ok(LayoutEntry {
-            x: row.get(0)?, y: row.get(1)?, width: row.get(2)?, height: row.get(3)?
+            x: row.get(0)?, y: row.get(1)?, width: row.get(2)?, height: row.get(3)?, kind: row.get(4)?
         })).map_err(|_| "storageUnavailable")?;
         rows.collect::<Result<Vec<_>, _>>().map_err(|_| "storageUnavailable")
     }).await.map_err(|_| "storageUnavailable")?
@@ -326,7 +348,8 @@ pub async fn terminal_layout_save(
     if session_id < 1
         || entries.len() > MAX_TERMINALS
         || entries.iter().any(|entry| {
-            entry.x > 16000
+            !matches!(entry.kind.as_str(), "system" | "powershell" | "cmd")
+                || entry.x > 16000
                 || entry.y > 16000
                 || !(220..=2000).contains(&entry.width)
                 || !(150..=1200).contains(&entry.height)
@@ -342,8 +365,8 @@ pub async fn terminal_layout_save(
         if !exists { return Err("sessionNotFound"); }
         tx.execute("DELETE FROM terminal_layouts WHERE session_id=?1", [session_id]).map_err(|_| "storageUnavailable")?;
         for (index, entry) in entries.iter().enumerate() {
-            tx.execute("INSERT INTO terminal_layouts(session_id,position,x,y,width,height) VALUES (?1,?2,?3,?4,?5,?6)",
-                rusqlite::params![session_id,index as i64,entry.x,entry.y,entry.width,entry.height])
+            tx.execute("INSERT INTO terminal_layouts(session_id,position,x,y,width,height,kind) VALUES (?1,?2,?3,?4,?5,?6,?7)",
+                rusqlite::params![session_id,index as i64,entry.x,entry.y,entry.width,entry.height,entry.kind])
                 .map_err(|_| "storageUnavailable")?;
         }
         tx.commit().map_err(|_| "storageUnavailable")
@@ -357,8 +380,11 @@ mod tests {
 
     #[test]
     fn independent_terminals_execute_and_close() {
-        let first = create_process().expect("first PTY");
-        let second = create_process().expect("second PTY");
+        let first = create_process("system").expect("first PTY");
+        #[cfg(windows)]
+        let second = create_process("cmd").expect("CMD PTY");
+        #[cfg(unix)]
+        let second = create_process("system").expect("second PTY");
         assert_ne!(first.child.process_id(), second.child.process_id());
         first.input.send(b"\x1b[1;1R".to_vec()).unwrap();
         second.input.send(b"\x1b[1;1R".to_vec()).unwrap();

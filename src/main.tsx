@@ -5,6 +5,7 @@ import { ArrowDownRight, ChevronRight, ExternalLink, FolderKanban, Home as HomeI
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { copy, type Copy } from "./copy.ts";
+import { Catalog } from "./Notebook.tsx";
 import { Dashboard } from "./Dashboard.tsx";
 import { routeFromHash, routes, type Route } from "./navigation.ts";
 import { accentInk, type Preferences } from "./preferences.ts";
@@ -13,7 +14,7 @@ import { Sessions } from "./Sessions.tsx";
 import { WindowControls } from "./WindowControls.tsx";
 import "./style.css";
 
-const icons = { accueil: HomeIcon, espaces: FolderKanban, "a-propos": Info, reglages: Settings };
+const icons = { accueil: HomeIcon, espaces: FolderKanban, outils: FolderKanban, "a-propos": Info, reglages: Settings };
 
 function App() {
   const [route, setRoute] = useState<Route>(() => routeFromHash(location.hash));
@@ -114,7 +115,7 @@ function App() {
         </a>
         <PageSearch labels={labels} onNavigate={() => content.current?.focus()} />
         <nav className="navigation" aria-label={labels.navigation}>
-          {(["accueil", "espaces"] as const).map(renderLink)}
+          {(["accueil", "espaces", "outils"] as const).map(renderLink)}
           <div className="sidebar-footer">{(["reglages", "a-propos"] as const).map(renderLink)}</div>
         </nav>
       </aside>
@@ -125,6 +126,7 @@ function App() {
           {backgroundNotices.length > 0 && <div role="status" className="about pane">{backgroundNotices.map((notice, index) => <p key={index}>{notice}</p>)}</div>}
           {route === "accueil" && <Dashboard labels={labels} weeklyGoal={preferences?.weeklyGoalMinutes} />}
           <div hidden={route !== "espaces"}><Sessions labels={labels} notifications={preferences?.notifications ?? true} /></div>
+          {route === "outils" && <Catalog english={locale === "en"} />}
           {route === "a-propos" && <About labels={labels} version={version} />}
           {route === "reglages" && (preferences
             ? <PreferencesPage initial={preferences} labels={labels} onPreview={setPreview} onSave={save} />

@@ -29,6 +29,11 @@
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "allow-note-read",
-    "allow-note-save"
+    "allow-note-save",
+    "allow-tool-catalog",
+    "allow-tool-favorite",
+    "allow-tool-open",
+    "allow-tool-install-plan",
+    "allow-tool-install"
   ]
 }

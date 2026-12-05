@@ -2,6 +2,9 @@ use std::{cell::RefCell, rc::Rc};
 use wasm_bindgen::{prelude::*, JsCast};
 use wasm_bindgen_futures::{spawn_local, JsFuture};
 use web_sys::{Element, HtmlButtonElement, HtmlTextAreaElement};
+mod catalog;
+mod installation;
+pub use catalog::Catalog;
 
 #[wasm_bindgen(module = "/bridge.js")]
 extern "C" {

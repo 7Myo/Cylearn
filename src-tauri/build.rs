@@ -1,5 +1,10 @@
 fn main() {
     let permissions = tauri_build::AppManifest::new().commands(&[
+        "tool_install_plan",
+        "tool_install",
+        "tool_catalog",
+        "tool_favorite",
+        "tool_open",
         "note_read",
         "note_save",
         "preferences_read",

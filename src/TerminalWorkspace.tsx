@@ -5,7 +5,7 @@ import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef, useState } from "react";
 import type { Copy } from "./copy.ts";
 
-type Layout = { x: number; y: number; width: number; height: number };
+type Layout = { kind: string; x: number; y: number; width: number; height: number };
 type WindowInfo = Layout & { id: number };
 type Output = { data: number[]; truncated: boolean; exited: boolean };
 
@@ -107,7 +107,7 @@ function TerminalPane({ item, onMove, onSize, onClose, labels }: {
           );
         }
       }}>
-        <strong>Terminal {item.id}</strong>
+        <strong>{item.kind === "cmd" ? "CMD" : item.kind === "powershell" || navigator.userAgent.includes("Windows") ? "PowerShell" : "Shell"} · {item.id}</strong>
         <button type="button" aria-label={labels.terminalClose} onClick={onClose}>×</button>
       </div>
       {problem && <p role="alert">{labels.terminalError}</p>}
@@ -119,6 +119,8 @@ function TerminalPane({ item, onMove, onSize, onClose, labels }: {
 export function TerminalWorkspace({ sessionId, labels }: { sessionId: number; labels: Copy }) {
   const [windows, setWindows] = useState<Record<number, WindowInfo[]>>({});
   const [busy, setBusy] = useState(false);
+  const [shell, setShell] = useState("system");
+  const windowsPlatform = navigator.userAgent.includes("Windows");
   const [error, setError] = useState(false);
   const [closing, setClosing] = useState<{ owner: number; id: number }>();
   const confirmDialog = useRef<HTMLDialogElement>(null);
@@ -144,7 +146,7 @@ export function TerminalWorkspace({ sessionId, labels }: { sessionId: number; la
         const entries = await invoke<Layout[]>("terminal_layout_load", { sessionId });
         const restored: WindowInfo[] = [];
         for (const entry of entries) {
-          const id = await invoke<number>("terminal_create", { sessionId });
+          const id = await invoke<number>("terminal_create", { sessionId, kind: entry.kind });
           created.push(id);
           restored.push({ ...entry, id });
         }
@@ -171,7 +173,7 @@ export function TerminalWorkspace({ sessionId, labels }: { sessionId: number; la
   useEffect(() => {
     const timeout = window.setTimeout(() => {
       for (const [owner, panes] of Object.entries(windows)) {
-        const entries = panes.map(({ x, y, width, height }) => ({ x, y, width, height }));
+        const entries = panes.map(({ kind, x, y, width, height }) => ({ kind, x, y, width, height }));
         saves.current = saves.current.then(() => invoke<void>("terminal_layout_save", { sessionId: Number(owner), entries }))
           .catch(() => { if (alive.current) setError(true); });
       }
@@ -183,10 +185,10 @@ export function TerminalWorkspace({ sessionId, labels }: { sessionId: number; la
     setBusy(true);
     setError(false);
     try {
-      const id = await invoke<number>("terminal_create", { sessionId });
+      const id = await invoke<number>("terminal_create", { sessionId, kind: shell });
       setWindows((previous) => {
         const current = previous[sessionId] ?? [];
-        return { ...previous, [sessionId]: [...current, { id, x: (current.length % 2) * 360, y: Math.floor(current.length / 2) * 220, width: 350, height: 210 }] };
+        return { ...previous, [sessionId]: [...current, { id, kind: shell, x: (current.length % 2) * 360, y: Math.floor(current.length / 2) * 220, width: 350, height: 210 }] };
       });
     } catch {
       setError(true);
@@ -232,6 +234,9 @@ export function TerminalWorkspace({ sessionId, labels }: { sessionId: number; la
     <section className="terminal-section">
       <div className="platforms">
         <h2>{labels.terminals}</h2>
+        <label className="field terminal-shell">{labels.nav.accueil === "Home" ? "Shell" : "Interpréteur"}<select value={shell} onChange={(event) => setShell(event.target.value)}>
+          {windowsPlatform ? <><option value="system">PowerShell</option><option value="cmd">CMD</option></> : <option value="system">Shell</option>}
+        </select></label>
         <button type="button" className="secondary" disabled={busy || loadingSessions.has(sessionId) || !Object.hasOwn(windows, sessionId)} onClick={() => void create()}>{labels.terminalNew}</button>
         {items.length > 1 && <><button type="button" className="secondary" onClick={() => arrange(false)}>{labels.terminalSide}</button><button type="button" className="secondary" onClick={() => arrange(true)}>{labels.terminalStack}</button></>}
       </div>

@@ -51,7 +51,7 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
             INSERT INTO preferences VALUES (1, 'fr', '#3D9BFF', 120, 1, 1);
             PRAGMA user_version = 1;",
         )?,
-        1..=5 => {}
+        1..=7 => {}
         _ => return Err(rusqlite::Error::InvalidQuery),
     }
     if schema < 2 {
@@ -98,6 +98,14 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
                 updated_at INTEGER NOT NULL
             );
             PRAGMA user_version = 5;",
+        )?;
+    }
+    if schema < 6 {
+        transaction.execute_batch("ALTER TABLE terminal_layouts ADD COLUMN kind TEXT NOT NULL DEFAULT 'system' CHECK(kind IN ('system','powershell','cmd')); PRAGMA user_version = 6;")?;
+    }
+    if schema < 7 {
+        transaction.execute_batch(
+            "CREATE TABLE tool_favorites(tool_id TEXT PRIMARY KEY); PRAGMA user_version = 7;",
         )?;
     }
     transaction.commit()?;
@@ -191,7 +199,7 @@ mod tests {
         let version: u32 = migrated
             .pragma_query_value(None, "user_version", |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 5);
+        assert_eq!(version, 7);
         let count: u32 = migrated
             .query_row("SELECT COUNT(*) FROM ctf_sessions", [], |row| row.get(0))
             .unwrap();

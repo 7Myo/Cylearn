@@ -1,5 +1,5 @@
 const fr = {
-  nav: { accueil: "Accueil", espaces: "Espaces CTF", "a-propos": "À propos", reglages: "Réglages" },
+  nav: { accueil: "Accueil", espaces: "Espaces CTF", outils: "Outils", "a-propos": "À propos", reglages: "Réglages" },
   brand: "Cylearn, accueil", navigation: "Navigation principale",
   search: "Rechercher", searchPage: "Rechercher une page", pageName: "Nom de la page",
   close: "Fermer", noPages: "Aucune page trouvée.",
@@ -39,7 +39,7 @@ const fr = {
 export const copy = {
   fr,
   en: {
-    nav: { accueil: "Home", espaces: "CTF workspaces", "a-propos": "About", reglages: "Settings" },
+    nav: { accueil: "Home", espaces: "CTF workspaces", outils: "Tools", "a-propos": "About", reglages: "Settings" },
     brand: "Cylearn, home", navigation: "Main navigation",
     search: "Search", searchPage: "Search pages", pageName: "Page name",
     close: "Close", noPages: "No pages found.",

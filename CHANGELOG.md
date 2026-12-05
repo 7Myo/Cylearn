@@ -1,5 +1,23 @@
 # Journal des versions
 
+## 0.6.0
+
+- Choix PowerShell ou CMD par terminal sous Windows, conservé dans la disposition.
+- Catalogue rendu en Rust/WASM : recherche, catégories, favoris locaux, exemples et liens officiels pour quatre outils pédagogiques.
+- Parcours d’installation Wireshark via WinGet : plan et conditions, confirmation explicite, installateur interactif, code de sortie et vérification de présence.
+
+### Validation
+
+- Onze tests Rust et quatre tests TypeScript ; Clippy natif et WASM.
+- Parcours Windows de création et restauration PowerShell/CMD, recherche, favoris et annulation du plan d’installation.
+- Tests d’échec et de dépassement du délai d’un processus ; aucun paquet tiers installé pendant ces essais.
+
+### Limites
+
+- L’installateur de Wireshark et son élévation Windows ne sont pas validés par une installation réelle. Les délais et limites sont détaillés dans docs/tool-installation.md.
+- Installation automatique proposée uniquement pour Wireshark sous Windows avec WinGet. Autres outils : liens officiels. Logos du catalogue encore à intégrer.
+- Migration de l’interface Rust partielle. Windows 10, Arch et Kali non validés graphiquement. Installateur Cylearn non signé.
+
 ## 0.5.0
 
 - Carnet local par session, enregistrement explicite et reprise après redémarrage.

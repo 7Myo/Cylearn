@@ -7,3 +7,5 @@ La V0.5 compile le carnet et l’historique depuis `rust-ui/src/lib.rs` vers Web
 Prérequis de compilation supplémentaires : `rustup target add wasm32-unknown-unknown` et `cargo install wasm-bindgen-cli --version 0.2.106 --locked`. `npm run build` compile aussi l’interface Rust. La politique de sécurité permet WebAssembly et le chargement des seules ressources locales.
 
 Inventaire restant après V0.5 : `main.tsx` (navigation et cadre), `Dashboard.tsx`, `PreferencesPage.tsx`, `Sessions.tsx` et `WindowControls.tsx` restent en React/TypeScript. `TerminalWorkspace.tsx` gère encore xterm et sa disposition. `copy.ts`, `navigation.ts` et `preferences.ts` portent encore leurs modèles et libellés. Les scripts Node de build et de tests sont de l’outillage, pas de la logique applicative. Ces modules doivent être migrés progressivement en conservant les parcours Windows. La migration complète n’est pas encore livrée.
+
+La V0.6 ajoute le catalogue et le dialogue de confirmation d’installation en Rust/WASM. Le montage transitoire reste dans src/Notebook.tsx. Les permissions natives d’installation et la gestion du processus WinGet sont en Rust.

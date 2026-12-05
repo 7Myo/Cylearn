@@ -8,6 +8,8 @@ Installe [Node.js 24](https://nodejs.org/), Rust stable avec la cible MSVC, les 
 
 ```powershell
 npm.cmd ci
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.106 --locked
 npm.cmd run tauri dev
 ```
 
@@ -36,3 +38,7 @@ L’interface reprend le design de [Worket](https://github.com/Alln13k/Worket) a
 Une session peut être créée depuis Espaces CTF. Son chronomètre continue à fonctionner après la fermeture de Cylearn, jusqu’à sa mise en pause ou la fin de la session. Les alertes s’affichent dans l’application lorsqu’elle fonctionne.
 
 Dans un espace CTF, les terminaux sont créés à la demande. Déplace leur en-tête ou redimensionne leur fenêtre pour organiser la disposition. À la réouverture, Cylearn recrée des shells vides dans la disposition enregistrée. Fermer Cylearn arrête les processus des terminaux sous Windows. Utilise les commandes uniquement dans des environnements autorisés.
+
+Sous Windows, choisis PowerShell ou CMD avant de créer un terminal. Ce choix est conservé avec sa disposition. Le catalogue propose recherche, catégories, favoris locaux, exemples pédagogiques et liens officiels. Les exemples affichés ne sont jamais exécutés automatiquement.
+
+L’installation de Wireshark via WinGet est proposée sous Windows après présentation du plan et confirmation. Termine ou annule l’installateur interactif avant de fermer Cylearn. Les autres outils renvoient à leur source officielle. Consulte les [limites de l’installation](docs/tool-installation.md).
