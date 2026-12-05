@@ -1,6 +1,6 @@
 {
   "identifier": "main",
-  "description": "Accès aux préférences, aux contrôles de fenêtre et aux plateformes officielles depuis Cylearn.",
+  "description": "Acc\u00c3\u00a8s aux pr\u00c3\u00a9f\u00c3\u00a9rences, aux contr\u00c3\u00b4les de fen\u00c3\u00aatre et aux plateformes officielles depuis Cylearn.",
   "windows": [
     "main"
   ],
@@ -27,6 +27,8 @@
     "allow-terminal-layout-save",
     "allow-terminal-close-all",
     "core:event:allow-listen",
-    "core:event:allow-unlisten"
+    "core:event:allow-unlisten",
+    "allow-note-read",
+    "allow-note-save"
   ]
 }

@@ -1,11 +1,11 @@
 {
   "name": "cylearn",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "node scripts/build-rust-ui.mjs && vite",
+    "build": "node scripts/build-rust-ui.mjs && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mts",
     "tauri": "tauri"

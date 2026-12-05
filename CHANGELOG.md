@@ -1,5 +1,21 @@
 # Journal des versions
 
+## 0.5.0
+
+- Carnet local par session, enregistrement explicite et reprise après redémarrage.
+- Historique des sessions avec temps enregistré, état et sélection de session.
+- Premier composant d’interface migré en Rust/WASM : carnet et historique. HTML et CSS assurent le rendu ; JavaScript conserve un pont IPC et le montage transitoire depuis React.
+
+### Validation
+
+- Huit tests Rust, dont sauvegarde, réouverture et validation des notes ; quatre tests TypeScript et Clippy natif/WASM.
+- Carnet Rust réellement utilisé dans Cylearn sous Windows 11, fermeture complète et reprise du texte enregistré.
+
+### Limites
+
+- Enregistrer les notes avant de changer de session ou fermer Cylearn. Pas de synchronisation distante.
+- Migration de l’interface encore partielle. Windows 10, Arch et Kali non validés graphiquement. Installateur non signé.
+
 ## 0.4.0
 
 - Terminaux interactifs indépendants dans chaque espace CTF, avec déplacement, redimensionnement, affichage côte à côte ou superposé.

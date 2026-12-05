@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Check, Clock3, FolderKanban, Pause, Play, Plus, Save } from "lucide-react";
 import type { Copy } from "./copy.ts";
+import { History, Notebook } from "./Notebook.tsx";
 const TerminalWorkspace = lazy(() => import("./TerminalWorkspace.tsx").then((module) => ({ default: module.TerminalWorkspace })));
 
 type Session = {
@@ -160,7 +161,12 @@ export function Sessions({ labels, notifications }: { labels: Copy; notification
           {!current.completedAt && <button type="button" className="secondary" disabled={busy} onClick={() => void finish()}><Check size={15} aria-hidden="true" />{labels.finish}</button>}
         </div>
       </section>}
+      {current && <Notebook sessionId={current.id} english={labels.nav.accueil === "Home"} />}
       {current && <Suspense fallback={<p role="status">{labels.loading}</p>}><TerminalWorkspace sessionId={current.id} labels={labels} /></Suspense>}
+      <History sessions={sessions} english={labels.nav.accueil === "Home"} onSelect={(id) => {
+        const session = sessions.find((item) => item.id === id);
+        if (session) { setCurrent(session); setRunning(session.runningSince !== null); setDuration(session.durationSeconds / 60); setNotices([]); }
+      }} />
     </>
   );
 }

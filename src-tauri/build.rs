@@ -1,5 +1,7 @@
 fn main() {
     let permissions = tauri_build::AppManifest::new().commands(&[
+        "note_read",
+        "note_save",
         "preferences_read",
         "preferences_save",
         "open_platform",

@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod notes;
 mod platforms;
 mod preferences;
 #[cfg(windows)]
@@ -21,6 +22,8 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            notes::note_read,
+            notes::note_save,
             preferences::preferences_read,
             preferences::preferences_save,
             platforms::open_platform,

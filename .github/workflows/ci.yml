@@ -31,7 +31,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
       - name: Chaîne Rust
         run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo install wasm-bindgen-cli --version 0.2.106 --locked
       - run: npm ci
+      - run: cargo fmt --manifest-path rust-ui/Cargo.toml -- --check
+      - run: cargo clippy --locked --manifest-path rust-ui/Cargo.toml --target wasm32-unknown-unknown -- -D warnings
       - run: npm test
       - run: npm run build
       - run: cargo +1.100.0 fmt --manifest-path src-tauri/Cargo.toml -- --check
