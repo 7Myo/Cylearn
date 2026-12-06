@@ -173,29 +173,38 @@ mod tests {
         assert!(validate("unknown").is_err());
     }
     #[test]
+    #[ignore = "subprocess fixture invoked by the runner test"]
+    fn runner_child_fixture() {
+        match std::env::var("CYLEARN_RUNNER_FIXTURE").as_deref() {
+            Ok("exit7") => std::process::exit(7),
+            Ok("wait") => std::thread::sleep(Duration::from_secs(30)),
+            _ => panic!("missing runner fixture mode"),
+        }
+    }
+
+    #[test]
     fn runner_reports_failure_and_stops_waiting_for_a_hung_process() {
-        #[cfg(windows)]
-        let program = std::path::PathBuf::from(std::env::var_os("SystemRoot").unwrap())
-            .join("System32/WindowsPowerShell/v1.0/powershell.exe");
-        #[cfg(unix)]
-        let program = std::path::PathBuf::from("/bin/sh");
+        let program = std::env::current_exe().unwrap();
         let mut failure = Command::new(&program);
-        #[cfg(windows)]
-        failure.args(["-NoProfile", "-Command", "exit 7"]);
-        #[cfg(unix)]
-        failure.args(["-c", "exit 7"]);
+        failure
+            .args([
+                "--exact",
+                "install::tests::runner_child_fixture",
+                "--ignored",
+            ])
+            .env("CYLEARN_RUNNER_FIXTURE", "exit7");
         assert_eq!(run(&mut failure, Duration::from_secs(10)).unwrap(), 7);
         let mut hanging = Command::new(program);
-        #[cfg(windows)]
-        hanging.args(["-NoProfile", "-Command", "Start-Sleep -Seconds 30"]);
-        #[cfg(unix)]
-        hanging.args(["-c", "read value"]);
-        #[cfg(windows)]
+        hanging
+            .args([
+                "--exact",
+                "install::tests::runner_child_fixture",
+                "--ignored",
+            ])
+            .env("CYLEARN_RUNNER_FIXTURE", "wait");
         assert_eq!(
             run(&mut hanging, Duration::from_millis(300)).unwrap_err(),
             "installationWaitExpired"
         );
-        #[cfg(unix)]
-        assert!(run(&mut hanging, Duration::from_millis(300)).is_ok());
     }
 }

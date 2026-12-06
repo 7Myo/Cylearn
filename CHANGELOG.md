@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.7.1
+
+- Corrige le test Windows du lanceur d’installation : les cas de sortie non nulle et de dépassement utilisent un sous-processus Rust déterministe plutôt qu’un shell. Les assertions et délais restent conservés.
+- Aucun changement des fonctions d’installation ni des données utilisateur.
+
+### Validation
+
+- Quinze tests Rust standard réussis localement, dont code de sortie 7 et dépassement du délai ; la fixture auxiliaire est invoquée par le test parent. Quatre tests TypeScript, build frontend, formatage et Clippy natif réussis. CI Windows/Linux à confirmer avant publication.
+- Installer et vérifier le véritable installateur Windows 11 x64 0.7.1 avant la release.
+
 ## 0.7.0
 
 - Intégration Root-Me facultative : clé conservée dans le coffre Windows, aperçu de challenge demandé explicitement, puis création confirmée d’une nouvelle session.

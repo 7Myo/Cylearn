@@ -1,5 +1,7 @@
 # Cylearn
 
+Version documentée : **0.7.1**. Correctif du test Windows du lanceur d’installation. L’installateur est `Cylearn_0.7.1_x64-setup.exe` ; les fonctions et limites de la V0.7 restent inchangées.
+
 Cylearn est une application desktop open source pour organiser ses sessions CTF et apprendre la cybersécurité. L’interface propose le français et l’anglais. Les sessions et les préférences sont stockées dans l’espace de données local de Cylearn, dans une base SQLite.
 
 ## Démarrer sur Windows 11
