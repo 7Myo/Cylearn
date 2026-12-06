@@ -51,7 +51,7 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
             INSERT INTO preferences VALUES (1, 'fr', '#3D9BFF', 120, 1, 1);
             PRAGMA user_version = 1;",
         )?,
-        1..=7 => {}
+        1..=8 => {}
         _ => return Err(rusqlite::Error::InvalidQuery),
     }
     if schema < 2 {
@@ -107,6 +107,9 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
         transaction.execute_batch(
             "CREATE TABLE tool_favorites(tool_id TEXT PRIMARY KEY); PRAGMA user_version = 7;",
         )?;
+    }
+    if schema < 8 {
+        transaction.execute_batch("CREATE TABLE assistant_preferences(id INTEGER PRIMARY KEY CHECK(id=1), enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), provider TEXT NOT NULL CHECK(provider IN ('openai','anthropic')), model TEXT NOT NULL CHECK(length(model)<=100), mode TEXT NOT NULL CHECK(mode IN ('direct','pedagogue'))); PRAGMA user_version=8;")?;
     }
     transaction.commit()?;
     Ok(connection)
@@ -199,7 +202,7 @@ mod tests {
         let version: u32 = migrated
             .pragma_query_value(None, "user_version", |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 7);
+        assert_eq!(version, 8);
         let count: u32 = migrated
             .query_row("SELECT COUNT(*) FROM ctf_sessions", [], |row| row.get(0))
             .unwrap();

@@ -227,3 +227,16 @@ kbd { border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; font: 1
 .rootme-panel .field input { width: 100%; }
 .rootme-panel .rootme-id { max-width: 180px; }
 .rootme-result:empty { display: none; }
+
+.assistant-settings { display: grid; gap: 16px; max-width: 760px; margin-top: 20px; }
+.assistant-settings .field { justify-items: stretch; }
+.assistant-settings .field input, .assistant-settings .field select { width: 100%; }
+
+.assistant-drawer { position: fixed; right: 24px; bottom: 20px; z-index: 40; width: min(390px, calc(100vw - 48px)); max-height: calc(100vh - 40px); overflow: auto; border-radius: 16px; }
+.assistant-drawer:not([open]) { width: auto; }
+.assistant-drawer summary { cursor: pointer; padding: 14px 18px; font-weight: 600; }
+.assistant-body { display: grid; gap: 14px; padding: 0 18px 18px; }
+.assistant-body .field { justify-items: stretch; }
+.assistant-body textarea { width: 100%; min-height: 85px; }
+.assistant-context-preview:empty, .assistant-reply:empty { display: none; }
+.assistant-context-preview, .assistant-reply { max-height: 260px; overflow: auto; margin: 0; }

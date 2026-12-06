@@ -36,6 +36,7 @@ jobs:
       - run: npm ci
       - run: cargo fmt --manifest-path rust-ui/Cargo.toml -- --check
       - run: cargo clippy --locked --manifest-path rust-ui/Cargo.toml --target wasm32-unknown-unknown -- -D warnings
+      - run: npm run check:release
       - run: npm test
       - run: npm run build
       - run: cargo +1.100.0 fmt --manifest-path src-tauri/Cargo.toml -- --check

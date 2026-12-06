@@ -1,5 +1,12 @@
 fn main() {
     let permissions = tauri_build::AppManifest::new().commands(&[
+        "assistant_settings_read",
+        "assistant_settings_save",
+        "assistant_key_save",
+        "assistant_key_present",
+        "assistant_key_delete",
+        "assistant_prepare",
+        "assistant_send",
         "tool_install_plan",
         "tool_install",
         "tool_catalog",

@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod assistant;
 mod catalog;
 mod install;
 mod notes;
@@ -18,6 +19,7 @@ fn main() {
         .manage(terminals::Terminals::default())
         .manage(install::InstallState::default())
         .manage(rootme::RootMeState::default())
+        .manage(assistant::AssistantState::default())
         .on_window_event(|window, event| {
             use tauri::{Emitter, Manager};
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -33,6 +35,13 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            assistant::assistant_settings_read,
+            assistant::assistant_settings_save,
+            assistant::assistant_key_save,
+            assistant::assistant_key_present,
+            assistant::assistant_key_delete,
+            assistant::assistant_prepare,
+            assistant::assistant_send,
             install::tool_install_plan,
             install::tool_install,
             catalog::tool_catalog,

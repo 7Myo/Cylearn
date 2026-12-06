@@ -1,4 +1,4 @@
-import { RootMeSettings } from "./Notebook.tsx";
+import { AssistantPreferences, RootMeSettings } from "./Notebook.tsx";
 import { useState, type FormEvent } from "react";
 import type { Copy } from "./copy.ts";
 import { validAccent, type Locale, type Preferences } from "./preferences.ts";
@@ -94,6 +94,7 @@ export function PreferencesPage({ initial, labels, onPreview, onSave }: {
         </div>
       </form>
       <RootMeSettings english={labels.nav.accueil === "Home"} />
+      <AssistantPreferences english={labels.nav.accueil === "Home"} />
     </>
   );
 }

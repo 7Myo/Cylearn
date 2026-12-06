@@ -1,5 +1,26 @@
 # Journal des versions
 
+## 0.8.0
+
+- Assistant de conseil facultatif OpenAI/Anthropic, désactivé par défaut ; modèle configurable et modes direct/pédagogue.
+- Réglages et volet écrits en Rust/WASM. Clés dans le coffre Windows, sans lecture de leur valeur par l’interface.
+- Contexte sélectionné explicitement, aperçu local puis confirmation par envoi. Aucun outil, exécution de commande, retry automatique ni historique de conversation persistant.
+- Messages utilisateur pour clé absente/refusée, réponse invalide, réseau, modèle et limites du fournisseur.
+- README complet et contrôle de cohérence documentaire ajouté à la CI.
+
+### Validation
+
+- Vingt et un tests Rust standard et quatre tests TypeScript ; formatage et Clippy natif/WASM.
+- Serveur HTTP local : succès des deux formats, authentification refusée, limites, erreur HTTP, réponse invalide, trop volumineuse et tronquée.
+- Application Windows réelle : réglages retrouvés après redémarrage, modèle invalide refusé, aperçu sans réseau, consentement invalidé à la modification, erreur de clé absente et repli du volet.
+- Build propre 0.8.0, installateur exécuté (code 0), version du registre et de l’exécutable vérifiée. Application installée : recherche, largeur réduite, logos/favoris, GitHub, assistant, notes et terminaux PowerShell/CMD après redémarrage. Comparaison SQLite des données préexistantes identique après nettoyage ciblé QA.
+
+### Limites
+
+- Aucun appel fournisseur authentifié réel exécuté faute de clés ; tests HTTP locaux uniquement. Les requêtes confirmées peuvent être facturées et les réponses doivent être vérifiées.
+- Coffre Windows seulement ; assistant indisponible sous Linux sans coffre, sans repli en clair. Linux : compilation CI, validation graphique non effectuée.
+- Installateur non signé ; navigateur intégré toujours reporté. Toolbox élargie, thèmes complets, avatar et mise à jour intégrée réservés à V0.9.1.
+
 ## 0.7.1
 
 - Corrige le test Windows du lanceur d’installation : les cas de sortie non nulle et de dépassement utilisent un sous-processus Rust déterministe plutôt qu’un shell. Les assertions et délais restent conservés.
@@ -7,8 +28,8 @@
 
 ### Validation
 
-- Quinze tests Rust standard réussis localement, dont code de sortie 7 et dépassement du délai ; la fixture auxiliaire est invoquée par le test parent. Quatre tests TypeScript, build frontend, formatage et Clippy natif réussis. CI Windows/Linux à confirmer avant publication.
-- Installer et vérifier le véritable installateur Windows 11 x64 0.7.1 avant la release.
+- Quinze tests Rust standard réussis localement, dont code de sortie 7 et dépassement du délai ; la fixture auxiliaire est invoquée par le test parent. Quatre tests TypeScript, build frontend, formatage et Clippy natif réussis. CI Windows et Ubuntu réussie (run 47644011275).
+- Installateur 0.7.1 exécuté manuellement, version vérifiée dans le registre/exécutable, application installée testée sous Windows 11 (navigation, catalogue, notes et terminaux après redémarrage). Données préexistantes comparées et conservées.
 
 ## 0.7.0
 

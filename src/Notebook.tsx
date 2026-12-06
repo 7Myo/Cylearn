@@ -1,8 +1,38 @@
 import { useEffect, useRef, useState } from "react";
-import init, { Notebook as RustNotebook, History as RustHistory, Catalog as RustCatalog, RootMePanel as RustRootMePanel, Dashboard as RustDashboard } from "./rust-ui/cylearn_ui.js";
+import init, { Notebook as RustNotebook, History as RustHistory, Catalog as RustCatalog, RootMePanel as RustRootMePanel, Dashboard as RustDashboard, AssistantSettings as RustAssistantSettings, AssistantChat as RustAssistantChat } from "./rust-ui/cylearn_ui.js";
 import wasmUrl from "./rust-ui/cylearn_ui_bg.wasm?url";
 
 let ready: Promise<unknown> | undefined;
+export function AssistantChatView({ english, sessionId }: { english: boolean; sessionId: number }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    let view: RustAssistantChat | undefined;
+    ready ??= init({ module_or_path: wasmUrl });
+    void ready.then(() => {
+      if (active && host.current) view = new RustAssistantChat(host.current, english, BigInt(sessionId));
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; view?.free(); };
+  }, [english, sessionId]);
+  return <>{failed && <p role="alert">{english ? "Assistant unavailable." : "Assistant indisponible."}</p>}<div ref={host} /></>;
+}
+
+export function AssistantPreferences({ english }: { english: boolean }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    let view: RustAssistantSettings | undefined;
+    ready ??= init({ module_or_path: wasmUrl });
+    void ready.then(() => {
+      if (active && host.current) view = new RustAssistantSettings(host.current, english);
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; view?.free(); };
+  }, [english]);
+  return <>{failed && <p role="alert">{english ? "Assistant settings unavailable." : "Réglages IA indisponibles."}</p>}<div ref={host} /></>;
+}
+
 export function RustDashboardView({ english, weeklyGoal }: { english: boolean; weeklyGoal: number }) {
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);

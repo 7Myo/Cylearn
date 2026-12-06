@@ -39,6 +39,13 @@
     "allow-rootme-key-save",
     "allow-rootme-key-delete",
     "allow-rootme-preview",
-    "allow-rootme-import"
+    "allow-rootme-import",
+    "allow-assistant-settings-read",
+    "allow-assistant-settings-save",
+    "allow-assistant-key-save",
+    "allow-assistant-key-present",
+    "allow-assistant-key-delete",
+    "allow-assistant-prepare",
+    "allow-assistant-send"
   ]
 }
