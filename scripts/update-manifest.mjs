@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {readFile,writeFile} from "node:fs/promises";
+import {basename,dirname,join} from "node:path";
+const [version,installer,notesFile,output]=process.argv.slice(2);
+assert.match(version,/^\d+\.\d+\.\d+$/);
+assert.equal(basename(installer),`Cylearn_${version}_x64-setup.exe`);
+const signature=(await readFile(`${installer}.sig`,"utf8")).trim();
+const decoded=Buffer.from(signature,"base64").toString("utf8");
+assert.ok(decoded.includes(`\tversion:${version}\n`),"Signature non liée à la version.");
+const notes=await readFile(notesFile,"utf8");
+const manifest={version,notes,pub_date:new Date().toISOString(),platforms:{"windows-x86_64":{signature,url:`https://github.com/7Myo/Cylearn/releases/download/v${version}/${basename(installer)}`}}};
+await writeFile(output??join(dirname(installer),"latest.json"),JSON.stringify(manifest,null,2)+"\n");
+console.log(`Manifeste signé compatible Windows x64 préparé pour ${version}.`);

@@ -1,0 +1,68 @@
+name: Signer les paquets de mise à jour
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag stable existant avec installateur Windows testé
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  sign:
+    if: github.repository == '7Myo/Cylearn' && (github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && !github.event.release.draft))
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Vérifier la release et télécharger son installateur
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:RELEASE_TAG -notmatch '^v(\d+\.\d+\.\d+)$'){throw 'Tag stable invalide'}
+          $version=$matches[1]
+          if([version]$version -lt [version]'0.9.1'){throw 'Ce mécanisme commence avec 0.9.1'}
+          $release=gh release view $env:RELEASE_TAG --repo 7Myo/Cylearn --json body,assets,isDraft,isPrerelease | ConvertFrom-Json
+          if($LASTEXITCODE -or $release.isPrerelease){throw 'Release stable requise'}
+          $name="Cylearn_${version}_x64-setup.exe"
+          if($release.assets.name -notcontains $name){throw 'Installateur absent ; aucune release vide ne sera créée'}
+          if(($release.assets.name -contains ($name+'.sig')) -and ($release.assets.name -contains 'latest.json')){
+            'SIGN_NEEDED=false' >> $env:GITHUB_ENV
+          }else{
+            'SIGN_NEEDED=true' >> $env:GITHUB_ENV
+            "SIGN_VERSION=$version" >> $env:GITHUB_ENV
+            New-Item -ItemType Directory -Force artifacts | Out-Null
+            gh release download $env:RELEASE_TAG --repo 7Myo/Cylearn --pattern $name --dir artifacts
+            if($LASTEXITCODE){throw 'Téléchargement échoué'}
+            [IO.File]::WriteAllText((Join-Path $PWD 'artifacts/notes.md'),$release.body,[Text.UTF8Encoding]::new($false))
+          }
+      - run: npm ci
+        if: env.SIGN_NEEDED == 'true'
+      - name: Signer le véritable installateur et publier son manifeste
+        if: env.SIGN_NEEDED == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          $ErrorActionPreference='Stop'
+          if(!$env:TAURI_SIGNING_PRIVATE_KEY){throw 'Secret de signature manquant'}
+          $exe="artifacts/Cylearn_$($env:SIGN_VERSION)_x64-setup.exe"
+          npm run tauri signer sign -- --app-version $env:SIGN_VERSION $exe
+          if($LASTEXITCODE){throw 'Signature échouée'}
+          node scripts/update-manifest.mjs $env:SIGN_VERSION $exe artifacts/notes.md artifacts/latest.json
+          if($LASTEXITCODE){throw 'Manifeste invalide'}
+          gh release upload $env:RELEASE_TAG "$exe.sig" artifacts/latest.json --repo 7Myo/Cylearn --clobber
+          if($LASTEXITCODE){throw 'Publication des signatures échouée'}
