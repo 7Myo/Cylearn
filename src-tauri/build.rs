@@ -25,6 +25,7 @@ fn main() {
         "session_create",
         "session_list",
         "session_save",
+        "timers_tick",
         "timer_checkpoint",
         "terminal_create",
         "terminal_write",

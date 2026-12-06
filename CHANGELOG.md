@@ -1,5 +1,24 @@
 # Journal des versions
 
+## 0.9.0
+
+- Suivi des chronomètres actifs groupé dans Rust : un seul appel périodique, sans transférer toutes les sessions ni leurs contenus chaque seconde.
+- Corrige la concurrence entre suivi global et session masquée qui pouvait cacher une alerte sur le tableau de bord. Un seul circuit émet les alertes ; les mises à jour portent une révision pour ignorer les retours devenus anciens.
+- Ouverture des bases déjà migrées sans réservation de verrou d’écriture. Migration transactionnelle conservée et refus des schémas futurs.
+- Tests de conservation intégrale du schéma V0.7, de lecture concurrente, de chronomètres multiples et de reprise. Mesure reproductible du démarrage, de la mémoire et du CPU Windows.
+
+### Validation
+
+- 24 tests Rust standard, test du coffre interactif séparé, 4 TypeScript, formatage et Clippy natif/WASM réussis. CI Windows/Linux à attendre après push.
+- Installateur final 0.9.0 exécuté, application installée testée : reprise V0.8 → V0.9 des notes, dispositions et préférences IA, chronomètre/alertes après redémarrage, recherche, largeur réduite, logos/favoris, GitHub, couleur après redémarrage, fermeture brutale et reprise des terminaux. Données SQLite préexistantes identiques.
+- Mesure finale Windows : accueil 632 ms, sept processus, working sets agrégés 370,1 à 375,8 Mio, CPU 1,69 % d’un cœur sur 6,48 s. Échantillon isolé, sans garantie de performance ; protocole et limites dans docs/v0.9-validation.md.
+
+### Limites
+
+- Windows 11 x64 prioritaire. Compilation Ubuntu en CI distincte de toute validation graphique Linux ; Windows 10, Arch et Kali non testés graphiquement.
+- Coffre Windows uniquement, fournisseurs IA et Root-Me authentifiés non testés sans clés. Notes enregistrées explicitement ; anciens processus et sorties de terminal non restaurés. Installateur non signé.
+- Vue web intégrée reportée. Toolbox élargie, thèmes Worket, avatar et mise à jour intégrée signée réservés à V0.9.1. Pas de V1.
+
 ## 0.8.0
 
 - Assistant de conseil facultatif OpenAI/Anthropic, désactivé par défaut ; modèle configurable et modes direct/pédagogue.

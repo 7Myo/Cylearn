@@ -4,7 +4,7 @@
 
 [Télécharger](https://github.com/7Myo/Cylearn/releases/latest) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/7Myo/Cylearn/issues) · [Licence MIT](LICENSE)
 
-Version documentée : **0.8.0**. Dernière release publiée : [v0.8.0](https://github.com/7Myo/Cylearn/releases/tag/v0.8.0).
+Version documentée : **0.9.0**. Dernière release publiée : [v0.9.0](https://github.com/7Myo/Cylearn/releases/tag/v0.9.0).
 
 Cylearn s’adresse aux débutants, étudiants et participants aux CTF. L’application centralise les sessions, le temps de travail, les terminaux, les notes et les ressources pédagogiques. Elle fonctionne sans assistant IA et ne remplace pas les plateformes d’apprentissage.
 
@@ -16,7 +16,7 @@ Le projet est en développement avant la V1. Ce README distingue les fonctions l
 | --- | --- |
 | Tableau de bord | Objectif hebdomadaire, temps enregistré, temps total, sessions récentes et liens vers les plateformes. |
 | Capture the Flag | Création immédiate, titre, cible, objectif, fin et reprise des sessions. Libellé CTF en fenêtre étroite. |
-| Chronomètre | Durée cible, pause, reprise et persistance après fermeture. Alertes silencieuses à mi-parcours et aux seuils applicables de 15 minutes, 5 minutes et 30 secondes restantes. |
+| Chronomètre | Durée cible, pause, reprise et persistance après fermeture. Suivi groupé en Rust et alertes à mi-parcours et aux seuils applicables de 15 minutes, 5 minutes et 30 secondes restantes. |
 | Terminaux | PowerShell ou CMD sous Windows, terminaux indépendants, déplacement, redimensionnement, superposition et disposition restaurée avec de nouveaux shells. |
 | Carnet | Notes locales par session, enregistrement explicite et reprise après redémarrage. Historique des sessions avec sélection. |
 | Toolbox | Wireshark, Microsoft Sysinternals, CyberChef et Windows PowerShell. Recherche, catégories, favoris, exemples pédagogiques et liens officiels. |
@@ -29,13 +29,13 @@ Les exemples de la Toolbox restent du texte : leur affichage ne lance aucune com
 
 ## Installer sous Windows 11
 
-1. Ouvrir la [release v0.8.0](https://github.com/7Myo/Cylearn/releases/tag/v0.8.0).
-2. Télécharger **Cylearn_0.8.0_x64-setup.exe** dans les fichiers de la release.
+1. Ouvrir la [release v0.9.0](https://github.com/7Myo/Cylearn/releases/tag/v0.9.0).
+2. Télécharger **Cylearn_0.9.0_x64-setup.exe** dans les fichiers de la release.
 3. Vérifier si nécessaire son empreinte avec la commande ci-dessous et la comparer à celle des notes de version.
 4. Lancer l’installateur et suivre ses étapes, puis ouvrir Cylearn.
 
 ```powershell
-Get-FileHash .\Cylearn_0.8.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Cylearn_0.9.0_x64-setup.exe -Algorithm SHA256
 ```
 
 L’installateur est **non signé** : Windows peut afficher SmartScreen. Vérifier sa provenance et son empreinte avant de décider de poursuivre ; ne pas désactiver les protections du système. Microsoft Edge WebView2 doit être disponible. Le ZIP du code source ne contient pas une application prête à installer.
@@ -154,14 +154,15 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml vault::tests::windows_v
 
 Les scripts `*-local-check.mjs` lancent réellement l’application via WebView2. Ils peuvent créer des sessions de test ou modifier des préférences : utiliser un profil isolé ou une sauvegarde et nettoyer uniquement leurs données. Ne pas les lancer aveuglément sur une base de travail importante.
 
+La V0.9 ajoute des tests de migration depuis le schéma V0.7, de lecture pendant une écriture réservée, de suivi de plusieurs chronomètres et de reprise sans doublon. Le script `tests/resources-local-check.mjs` mesure démarrage, mémoire et CPU dans l’application Windows réelle ; les conditions et résultats sont dans [la validation V0.9](docs/v0.9-validation.md).
+
 Les notes de release distinguent tests unitaires, compilation CI, parcours graphiques et installation réelle. Un test non exécuté reste indiqué comme tel.
 
 ## Versions en préparation
 
-- **V0.9** : consolidation, sécurité, performances et scénarios de reprise.
 - **V0.9.1** : Toolbox élargie avec fiches cliquables sourcées, réglages Worket complets, avatar GitHub actualisé avec dernière image hors ligne, pseudo et lien centrés dans À propos ; mises à jour intégrées avec paquets signés, à valider avant livraison.
 
-Ces éléments ne sont pas annoncés comme disponibles dans la V0.8. La V1 nécessite l’accord du mainteneur.
+Ces éléments ne sont pas annoncés comme disponibles dans la V0.9. La V1 nécessite l’accord du mainteneur.
 
 ## Contribuer et signaler un problème
 

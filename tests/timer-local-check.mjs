@@ -78,7 +78,7 @@ try {
   }
 
   async function evaluate(expression) {
-    const result = await send("Runtime.evaluate", { expression, returnByValue: true });
+    const result = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
     assert.ok(!result.exceptionDetails, result.exceptionDetails?.text);
     return result.result.value;
   }
@@ -140,44 +140,69 @@ try {
   console.log("Bascule plein écran vérifiée");
 
 
-  await click("nav a[href='#espaces']");
-  if (process.env.CYLEARN_TIMER_PHASE === "start") {
-    await click("main .primary");
-    await eventually(async () => await evaluate("Boolean(document.querySelector('main input'))"));
+  const title = process.env.CYLEARN_TIMER_TITLE ?? "Test chronomètre persistant";
+  const otherTitle = `${title}-other`;
+  const rename = async (value) => {
     await evaluate(`(() => {
-      const field = document.querySelector("main input");
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, "Test chronomètre persistant");
-      field.dispatchEvent(new Event("input", { bubbles: true }));
+      const field = document.querySelector('main input');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, ${JSON.stringify(value)});
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+      Array.from(document.querySelectorAll('main button')).find(b => b.textContent === 'Enregistrer').click();
     })()`);
-    await evaluate("Array.from(document.querySelectorAll('main button')).find(b => b.textContent === 'Enregistrer').click()");
-    await eventually(async () => await evaluate("Array.from(document.querySelectorAll('main button')).some(b => b.textContent === 'Test chronomètre persistant')"));
+    await eventually(async () => await evaluate(`Array.from(document.querySelectorAll('.session-tab')).some(b => b.textContent === ${JSON.stringify(value)})`));
+  };
+  const select = async () => {
+    await eventually(async () => await evaluate(`Array.from(document.querySelectorAll('.session-tab')).some(b => b.textContent === ${JSON.stringify(title)})`));
+    await evaluate(`Array.from(document.querySelectorAll('.session-tab')).find(b => b.textContent === ${JSON.stringify(title)}).click()`);
+  };
+  await click("nav a[href='#espaces']");
+  await expectHeading("Capture the Flag", "Capture the Flag");
+  if (process.env.CYLEARN_TIMER_PHASE === "start") {
+    await click('main .primary');
+    await eventually(async () => await evaluate("document.querySelector('main input')?.value === '' && !document.querySelector('main .primary').disabled"));
+    await rename(title);
     await evaluate(`(() => {
       const field = document.querySelector('input[type=number]');
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, "1");
-      field.dispatchEvent(new Event("input", { bubbles: true }));
-      field.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, '1');
+      field.dispatchEvent(new Event('input', {bubbles:true}));
+      field.dispatchEvent(new FocusEvent('focusout', {bubbles:true}));
     })()`);
     await delay(500);
     await evaluate("Array.from(document.querySelectorAll('main button')).find(b => b.textContent === 'Démarrer').click()");
     await click("nav a[href='#accueil']");
     await eventually(async () => await evaluate("document.querySelector('[role=status]')?.textContent.includes('moitié')"), 40000);
-    console.log("Alerte déclenchée en dehors de la session.");
+    console.log('Alerte déclenchée hors de la session par le lot Rust.');
     await click("nav a[href='#espaces']");
-    await eventually(async () => await evaluate("Array.from(document.querySelectorAll('main button')).some(b => b.textContent === 'Test chronomètre persistant')"));
-    await click("main .primary");
-    await eventually(async () => await evaluate("Array.from(document.querySelectorAll('main button')).filter(b => /^CTF #/.test(b.textContent)).length > 0"));
-    await evaluate("Array.from(document.querySelectorAll('main button')).find(b => b.textContent === 'Test chronomètre persistant').click()");
+  await expectHeading("Capture the Flag", "Capture the Flag");
+    await click('main .primary');
+    await eventually(async () => await evaluate("document.querySelector('main input')?.value === '' && !document.querySelector('main .primary').disabled"));
+    await rename(otherTitle);
+    await select();
     await eventually(async () => await evaluate("document.querySelector('main section:nth-of-type(2)')?.textContent.includes('Pause')"));
-    console.log("Changement de session et reprise vérifiés.");
+    console.log('Chronomètre conservé après changement de session.');
   } else {
-    await eventually(async () => await evaluate("Array.from(document.querySelectorAll('main button')).some(b => b.textContent === 'Test chronomètre persistant')"));
-    await evaluate("Array.from(document.querySelectorAll('main button')).find(b => b.textContent === 'Test chronomètre persistant').click()");
+    await select();
     await eventually(async () => await evaluate("document.querySelector('main section:nth-of-type(2)')?.textContent.includes('Temps écoulé')"));
     await delay(3000);
-    assert.equal(await evaluate("document.querySelector('[role=status]')?.textContent ?? ''"), "");
-    assert.equal(await evaluate("document.querySelector('input[type=number]').value"), "1");
+    const stored = await evaluate(`window.__TAURI_INTERNALS__.invoke('session_list', {}).then(items => items.find(s => s.title === ${JSON.stringify(title)}))`);
+    assert.ok(stored.elapsedSeconds >= 30);
+    assert.ok(stored.runningSince !== null);
+    assert.equal(stored.alertMask & 9, 9);
+    await evaluate(`window.__TAURI_INTERNALS__.invoke('timers_tick', {}).then(updates => {
+      const latest = updates.find(s => s.id === ${stored.id});
+      if (!latest) throw new Error('Missing running timer');
+      window.dispatchEvent(new CustomEvent('cylearn-timers-updated', {detail:[latest]}));
+      window.dispatchEvent(new CustomEvent('cylearn-timers-updated', {detail:[{...latest,revision:0,elapsedSeconds:0,running:false}]}));
+    })`);
+    await delay(120);
+    assert.notEqual(await evaluate("document.querySelector('.session-time').textContent"), '00:00:00');
+    assert.ok(await evaluate("Array.from(document.querySelectorAll('main button')).some(b => b.textContent === 'Pause')"));
+    assert.equal(await evaluate("document.querySelector('[role=status]')?.textContent ?? ''"), '');
+    assert.equal(await evaluate("document.querySelector('input[type=number]').value"), '1');
     assert.ok(await evaluate("document.querySelector('main section:nth-of-type(2)').textContent.includes('Pause')"));
-    console.log("Chronomètre restauré, alerte non répétée.");
+    await evaluate("Array.from(document.querySelectorAll('main button')).find(b => b.textContent === 'Pause').click()");
+    await eventually(async () => await evaluate("Array.from(document.querySelectorAll('main button')).some(b => b.textContent === 'Démarrer')"));
+    console.log('Chronomètre restauré au redémarrage, alertes non répétées puis pause vérifiée.');
   }
   const closed = once(child, "exit", { signal: AbortSignal.timeout(8000) });
   await evaluate("void setTimeout(() => document.querySelector('.traffic-close').click(), 100)");

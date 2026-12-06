@@ -1,7 +1,12 @@
 use crate::preferences::{database_path, open};
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::{
+    sync::atomic::{AtomicU64, Ordering},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+static TIMER_REVISION: AtomicU64 = AtomicU64::new(1);
 use tauri::{async_runtime::spawn_blocking, AppHandle};
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -101,6 +106,7 @@ pub async fn session_save(app: AppHandle, session: Session) -> Result<(), &'stat
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TimerState {
+    revision: u64,
     elapsed_seconds: i64,
     duration_seconds: i64,
     running: bool,
@@ -160,8 +166,10 @@ fn checkpoint(
     };
     tx.execute("UPDATE ctf_sessions SET elapsed_seconds=?1,duration_seconds=?2,running_since=?3,alert_mask=?4 WHERE id=?5",
         params![current, duration, next_running, mask, id]).map_err(|_| "storageUnavailable")?;
+    let revision = TIMER_REVISION.fetch_add(1, Ordering::SeqCst);
     tx.commit().map_err(|_| "storageUnavailable")?;
     Ok(TimerState {
+        revision,
         elapsed_seconds: current,
         duration_seconds: duration,
         running: next_running.is_some(),
@@ -188,9 +196,95 @@ pub async fn timer_checkpoint(
     .map_err(|_| "storageUnavailable")?
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TimerUpdate {
+    id: i64,
+    #[serde(flatten)]
+    state: TimerState,
+}
+
+fn running_checkpoints(
+    db: &mut Connection,
+    timestamp: i64,
+) -> Result<Vec<TimerUpdate>, &'static str> {
+    let ids = {
+        let mut query = db.prepare("SELECT id FROM ctf_sessions WHERE running_since IS NOT NULL AND completed_at IS NULL ORDER BY id")
+            .map_err(|_| "storageUnavailable")?;
+        let rows = query
+            .query_map([], |row| row.get::<_, i64>(0))
+            .map_err(|_| "storageUnavailable")?;
+        rows.collect::<Result<Vec<_>, _>>()
+            .map_err(|_| "storageUnavailable")?
+    };
+    let mut notices = Vec::new();
+    for id in ids {
+        let state = checkpoint(db, id, "tick", None, timestamp)?;
+        notices.push(TimerUpdate { id, state });
+    }
+    Ok(notices)
+}
+
+#[tauri::command]
+pub async fn timers_tick(app: AppHandle) -> Result<Vec<TimerUpdate>, &'static str> {
+    let path = database_path(&app)?;
+    spawn_blocking(move || {
+        let mut db = open(&path).map_err(|_| "storageUnavailable")?;
+        running_checkpoints(&mut db, now()?)
+    })
+    .await
+    .map_err(|_| "storageUnavailable")?
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn batch_ticks_only_running_sessions_and_alerts_once_after_reopen() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("batch.sqlite3");
+        let mut db = open(&path).unwrap();
+        for _ in 0..3 {
+            db.execute(
+                "INSERT INTO ctf_sessions(created_at,duration_seconds) VALUES(0,60)",
+                [],
+            )
+            .unwrap();
+        }
+        checkpoint(&mut db, 1, "start", None, 100).unwrap();
+        checkpoint(&mut db, 2, "start", None, 100).unwrap();
+        let notices = running_checkpoints(&mut db, 131).unwrap();
+        assert_eq!(notices.iter().map(|n| n.id).collect::<Vec<_>>(), vec![1, 2]);
+        assert!(notices.iter().all(|n| n.state.alerts == vec!["half", "30"]));
+        drop(db);
+        let mut db = open(&path).unwrap();
+        assert!(running_checkpoints(&mut db, 140)
+            .unwrap()
+            .iter()
+            .all(|n| n.state.alerts.is_empty()));
+        let sessions = list(&db).unwrap();
+        assert_eq!(
+            sessions.iter().find(|s| s.id == 1).unwrap().elapsed_seconds,
+            40
+        );
+        assert_eq!(
+            sessions.iter().find(|s| s.id == 3).unwrap().elapsed_seconds,
+            0
+        );
+        checkpoint(&mut db, 1, "pause", None, 140).unwrap();
+        checkpoint(&mut db, 2, "pause", None, 140).unwrap();
+        assert!(running_checkpoints(&mut db, 150).unwrap().is_empty());
+        assert_eq!(
+            list(&db)
+                .unwrap()
+                .iter()
+                .find(|s| s.id == 1)
+                .unwrap()
+                .elapsed_seconds,
+            40
+        );
+    }
 
     #[test]
     fn timer_survives_reopen_and_does_not_repeat_alerts() {
@@ -204,10 +298,12 @@ mod tests {
         let result = checkpoint(&mut db, 1, "tick", None, 131).unwrap();
         assert_eq!(result.elapsed_seconds, 31);
         assert_eq!(result.alerts, vec!["half", "30"]);
+        let revision = result.revision;
         drop(db);
         let mut db = open(&path).unwrap();
         let result = checkpoint(&mut db, 1, "pause", None, 134).unwrap();
         assert_eq!(result.elapsed_seconds, 34);
+        assert!(result.revision > revision);
         assert!(result.alerts.is_empty());
         checkpoint(&mut db, 1, "duration", Some(120), 134).unwrap();
         checkpoint(&mut db, 1, "start", None, 134).unwrap();

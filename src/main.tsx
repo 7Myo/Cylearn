@@ -36,14 +36,13 @@ function App() {
       if (pending) return;
       pending = true;
       try {
-        const sessions = await invoke<{ id: number; runningSince: number | null }[]>("session_list");
-        for (const session of sessions) {
-          if (session.runningSince === null) continue;
-          const state = await invoke<{ alerts: string[] }>("timer_checkpoint", { id: session.id, action: "tick", duration: null });
-          if (active && preferences?.notifications) {
-            const messages: Record<string, string> = { half: labels.halfway, "15": labels.remaining15, "5": labels.remaining5, "30": labels.remaining30 };
-            setBackgroundNotices((items) => [...items, ...state.alerts.map((alert) => messages[alert]).filter(Boolean)]);
-          }
+        const notices = await invoke<{ id: number; alerts: string[]; elapsedSeconds: number; durationSeconds: number; running: boolean }[]>("timers_tick");
+        if (!active) return;
+        if (notices.length) window.dispatchEvent(new CustomEvent("cylearn-timers-updated", {detail: notices}));
+        if (preferences?.notifications) {
+          const messages: Record<string, string> = { half: labels.halfway, "15": labels.remaining15, "5": labels.remaining5, "30": labels.remaining30 };
+          const alerts = notices.flatMap((notice) => notice.alerts.map((alert) => messages[alert]).filter(Boolean));
+          if (alerts.length) setBackgroundNotices((items) => [...items, ...alerts].slice(-64));
         }
       } catch {
         if (active) setLoadError(true);

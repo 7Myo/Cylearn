@@ -105,7 +105,8 @@ try {
   assert.equal(await evaluate("document.querySelector('nav [aria-current=page]').getAttribute('href')"), "#espaces");
   await click("nav a[href='#a-propos']");
   await expectHeading("À propos", "About");
-  const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  const { version: packageVersion } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  const version = process.env.CYLEARN_EXPECT_VERSION ?? packageVersion;
   await eventually(async () => (await evaluate("document.querySelector('.about dd')?.textContent")) === `v${version}`);
   console.log(`Version native vérifiée : v${version}`);
   await click(".search-trigger");

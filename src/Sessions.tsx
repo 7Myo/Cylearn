@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Check, Clock3, FolderKanban, Pause, Play, Plus, Save } from "lucide-react";
 import type { Copy } from "./copy.ts";
 import { AssistantChatView, History, Notebook } from "./Notebook.tsx";
@@ -26,10 +26,14 @@ export function Sessions({ labels, notifications }: { labels: Copy; notification
   const [running, setRunning] = useState(false);
   const [duration, setDuration] = useState(60);
   const [notices, setNotices] = useState<string[]>([]);
-  type TimerState = { elapsedSeconds: number; durationSeconds: number; running: boolean; alerts: string[] };
+  const timerRevisions = useRef(new Map<number, number>());
+  type TimerState = { revision: number; elapsedSeconds: number; durationSeconds: number; running: boolean; alerts: string[] };
 
   async function updateTimer(id: number, action: string, seconds?: number) {
     const state = await invoke<TimerState>("timer_checkpoint", { id, action, duration: seconds ?? null });
+    if (state.revision <= (timerRevisions.current.get(id) ?? 0)) return state;
+    timerRevisions.current.set(id, state.revision);
+    if (current?.id === id) setRunning(state.running);
     setCurrent((session) => session?.id === id ? { ...session, elapsedSeconds: state.elapsedSeconds, durationSeconds: state.durationSeconds, runningSince: state.running ? Math.floor(Date.now() / 1000) : null } : session);
     setSessions((items) => items.map((session) => session.id === id ? { ...session, elapsedSeconds: state.elapsedSeconds, durationSeconds: state.durationSeconds, runningSince: state.running ? Math.floor(Date.now() / 1000) : null } : session));
     const messages: Record<string, string> = { half: labels.halfway, "15": labels.remaining15, "5": labels.remaining5, "30": labels.remaining30 };
@@ -38,25 +42,24 @@ export function Sessions({ labels, notifications }: { labels: Copy; notification
   }
 
   useEffect(() => {
-    if (!running || !current) return;
-    let active = true;
-    let pending = false;
-    const id = current.id;
-    const tick = async () => {
-      if (pending) return;
-      pending = true;
-      try {
-        await updateTimer(id, "tick");
-      } catch {
-        if (active) { setRunning(false); setError(true); }
-      } finally {
-        pending = false;
-      }
+    const updated = (event: Event) => {
+      const updates = (event as CustomEvent<(TimerState & { id: number })[]>).detail;
+      if (!Array.isArray(updates)) return;
+      const fresh = updates.filter((item) => item.revision > (timerRevisions.current.get(item.id) ?? 0));
+      if (!fresh.length) return;
+      for (const item of fresh) timerRevisions.current.set(item.id, item.revision);
+      const apply = (session: Session) => {
+        const update = fresh.find((item) => item.id === session.id);
+        return update ? { ...session, elapsedSeconds: update.elapsedSeconds, durationSeconds: update.durationSeconds, runningSince: update.running ? Math.floor(Date.now() / 1000) : null } : session;
+      };
+      setCurrent((session) => session ? apply(session) : session);
+      setSessions((items) => items.map(apply));
+      const selected = fresh.find((item) => item.id === current?.id);
+      if (selected) setRunning(selected.running);
     };
-    void tick();
-    const timer = window.setInterval(() => void tick(), 1000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [running, current?.id]);
+    window.addEventListener("cylearn-timers-updated", updated);
+    return () => window.removeEventListener("cylearn-timers-updated", updated);
+  }, [current?.id]);
 
   async function refresh() {
     try {
@@ -168,7 +171,7 @@ export function Sessions({ labels, notifications }: { labels: Copy; notification
                 onChange={(event) => setDuration(Math.max(1, Math.min(10080, Number(event.target.value) || 1)))}
                 onBlur={() => void updateTimer(current.id, "duration", duration * 60).catch(() => setError(true))} />
             </label>
-            <button type="button" className="secondary session-timer-action" disabled={Boolean(current.completedAt)} onClick={() => void updateTimer(current.id, running ? "pause" : "start", duration * 60).then((state) => setRunning(state.running)).catch(() => setError(true))}>{running ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}{running ? labels.pause : labels.start}</button>
+            <button type="button" className="secondary session-timer-action" disabled={Boolean(current.completedAt)} onClick={() => void updateTimer(current.id, running ? "pause" : "start", duration * 60).catch(() => setError(true))}>{running ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}{running ? labels.pause : labels.start}</button>
           </div>
         </div>
         <div role="status" className="session-notices">{notices.map((notice) => <p key={notice}>{notice}</p>)}</div>

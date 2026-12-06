@@ -17,6 +17,7 @@
     "allow-session-create",
     "allow-session-list",
     "allow-session-save",
+    "allow-timers-tick",
     "allow-timer-checkpoint",
     "allow-terminal-create",
     "allow-terminal-write",

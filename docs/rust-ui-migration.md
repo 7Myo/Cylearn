@@ -11,3 +11,5 @@ Inventaire restant après V0.5 : `main.tsx` (navigation et cadre), `Dashboard.ts
 La V0.6 ajoute le catalogue et le dialogue de confirmation d’installation en Rust/WASM. Le montage transitoire reste dans src/Notebook.tsx. Les permissions natives d’installation et la gestion du processus WinGet sont en Rust.
 
 La V0.7 ajoute le tableau de bord (rendu, statistiques et actions) et le panneau Root-Me en Rust/WASM. src/Dashboard.tsx ne contient plus que le montage transitoire. Les glyphes partagés de Lucide conservent leur licence dans public/licenses/Lucide.txt.
+
+La V0.8 ajoute les reglages et le volet assistant en Rust/WASM ; validation, contexte, consentement et transport HTTPS restent en Rust natif. La V0.9 regroupe le suivi des chronometres actifs en Rust et attribue une revision a chaque etat pour ecarter les retours devenus anciens. React conserve le cadre, la navigation, les formulaires de session, les controles de fenetre, les preferences de presentation et xterm ; JavaScript reste egalement le pont genere WASM et l’outillage de build/test. HTML/CSS assure le rendu. Le produit n’est pas encore entierement Rust.

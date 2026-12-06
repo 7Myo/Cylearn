@@ -68,6 +68,7 @@ fn main() {
             terminals::terminal_close_all,
             terminals::terminal_layout_load,
             terminals::terminal_layout_save,
+            sessions::timers_tick,
             sessions::timer_checkpoint
         ])
         .build(tauri::generate_context!())

@@ -36,6 +36,10 @@ pub(crate) fn database_path(app: &AppHandle) -> Result<PathBuf, &'static str> {
 pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
     let mut connection = Connection::open(path)?;
     connection.busy_timeout(Duration::from_secs(2))?;
+    let version: u32 = connection.pragma_query_value(None, "user_version", |row| row.get(0))?;
+    if version == 8 {
+        return Ok(connection);
+    }
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let schema: u32 = transaction.pragma_query_value(None, "user_version", |row| row.get(0))?;
     match schema {
@@ -181,6 +185,83 @@ pub async fn preferences_save(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn current_schema_read_does_not_require_a_writer_lock() {
+        let temporary = tempfile::tempdir().unwrap();
+        let path = temporary.path().join("readers.sqlite3");
+        let mut writer = open(&path).unwrap();
+        let original = read(&writer).unwrap();
+        let transaction = writer
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .unwrap();
+        let reader = open(&path).unwrap();
+        assert_eq!(read(&reader).unwrap(), original);
+        transaction.rollback().unwrap();
+    }
+
+    #[test]
+    fn migration_from_seven_preserves_all_existing_tables_and_rejects_future_schema() {
+        let temporary = tempfile::tempdir().unwrap();
+        let path = temporary.path().join("seven.sqlite3");
+        let db = open(&path).unwrap();
+        db.execute_batch("INSERT INTO ctf_sessions(title,target,objective,created_at,elapsed_seconds,duration_seconds,running_since,alert_mask) VALUES('private title','target','goal',100,31,60,131,9);
+            INSERT INTO session_notes VALUES(1,'saved notes',100);
+            INSERT INTO terminal_layouts VALUES(1,0,20,20,640,400,'cmd');
+            INSERT INTO tool_favorites VALUES('wireshark');
+            UPDATE preferences SET accent='#123456';
+            DROP TABLE assistant_preferences;
+            PRAGMA user_version=7;").unwrap();
+        let snapshot = |db: &Connection| {
+            [
+                "preferences",
+                "ctf_sessions",
+                "session_notes",
+                "terminal_layouts",
+                "tool_favorites",
+            ]
+            .map(|table| {
+                let mut query = db
+                    .prepare(&format!("SELECT * FROM {table} ORDER BY 1"))
+                    .unwrap();
+                let columns = query.column_count();
+                query
+                    .query_map([], |row| {
+                        (0..columns)
+                            .map(|i| row.get::<_, rusqlite::types::Value>(i))
+                            .collect::<Result<Vec<_>, _>>()
+                    })
+                    .unwrap()
+                    .collect::<Result<Vec<_>, _>>()
+                    .unwrap()
+            })
+        };
+        let before = snapshot(&db);
+        drop(db);
+        let db = open(&path).unwrap();
+        assert_eq!(snapshot(&db), before);
+        assert_eq!(
+            db.query_row("SELECT count(*) FROM assistant_preferences", [], |r| r
+                .get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
+        assert_eq!(
+            db.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))
+                .unwrap(),
+            "ok"
+        );
+        db.pragma_update(None, "user_version", 99).unwrap();
+        drop(db);
+        assert!(open(&path).is_err());
+        let db = Connection::open(&path).unwrap();
+        assert_eq!(snapshot(&db), before);
+        assert_eq!(
+            db.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))
+                .unwrap(),
+            99
+        );
+    }
 
     #[test]
     fn migrates_existing_preferences_without_losing_them() {
