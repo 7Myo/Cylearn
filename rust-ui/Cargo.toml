@@ -1,6 +1,6 @@
 [package]
 name = "cylearn-ui"
-version = "0.9.0"
+version = "0.9.1"
 edition = "2021"
 license = "MIT"
 
@@ -13,7 +13,9 @@ wasm-bindgen-futures = "0.4.56"
 js-sys = "0.3.83"
 serde = { version = "1", features = ["derive"] }
 serde-wasm-bindgen = "0.6"
-web-sys = { version = "0.3.83", features = ["Document", "Element", "HtmlElement", "HtmlTextAreaElement", "HtmlInputElement", "HtmlSelectElement", "HtmlButtonElement", "HtmlDialogElement", "NodeList", "Event", "EventTarget", "Node", "Window"] }
+serde_json = "1"
+web-sys = { version = "0.3.83", features = ["Document", "Element", "HtmlElement", "HtmlTextAreaElement", "HtmlInputElement", "HtmlSelectElement", "HtmlButtonElement", "HtmlDialogElement", "NodeList", "Event", "EventTarget", "Node", "Window", "CssStyleDeclaration", "MediaQueryList", "Location", "CustomEvent", "CustomEventInit", "EventInit"] }
+unicode-normalization = "0.1"
 
 [profile.release]
 opt-level = "s"

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "graphite",
+    "name": "Graphite",
+    "light": {
+      "primary": "#0a7cff",
+      "secondary": "#5e6673",
+      "canvas": "#ececef",
+      "glow": "#9cc3ff",
+      "cool": "#c3c9d4",
+      "sky": "#a8b0c0"
+    },
+    "dark": {
+      "primary": "#3d9bff",
+      "secondary": "#9aa3b2",
+      "canvas": "#1b1c20",
+      "glow": "#3d6db3",
+      "cool": "#4a505c",
+      "sky": "#5a6070"
+    }
+  },
+  {
+    "id": "horizon",
+    "name": "Horizon",
+    "light": {
+      "primary": "#e2802a",
+      "secondary": "#2b7786",
+      "canvas": "#e6eaf0",
+      "glow": "#f29a3b",
+      "cool": "#2b7786",
+      "sky": "#7a68d8"
+    },
+    "dark": {
+      "primary": "#f0a04f",
+      "secondary": "#5fb3c2",
+      "canvas": "#0c0f15",
+      "glow": "#f08c32",
+      "cool": "#4696aa",
+      "sky": "#7864dc"
+    }
+  },
+  {
+    "id": "ocean",
+    "name": "Océan",
+    "light": {
+      "primary": "#1f6feb",
+      "secondary": "#0e8f9c",
+      "canvas": "#e3ebf4",
+      "glow": "#3d8bfd",
+      "cool": "#12b5c9",
+      "sky": "#3a4fd8"
+    },
+    "dark": {
+      "primary": "#4c9bff",
+      "secondary": "#3cc6cf",
+      "canvas": "#08111d",
+      "glow": "#1f5fbf",
+      "cool": "#0f8fa0",
+      "sky": "#2f3fb0"
+    }
+  },
+  {
+    "id": "foret",
+    "name": "Forêt",
+    "light": {
+      "primary": "#3f8a4f",
+      "secondary": "#8a7a3c",
+      "canvas": "#e6ebe3",
+      "glow": "#7fbf6a",
+      "cool": "#3f8a6f",
+      "sky": "#b0a35a"
+    },
+    "dark": {
+      "primary": "#6cc184",
+      "secondary": "#c9b46a",
+      "canvas": "#0d130e",
+      "glow": "#3f7f4a",
+      "cool": "#2f6f5a",
+      "sky": "#7a7040"
+    }
+  },
+  {
+    "id": "aurore",
+    "name": "Aurore",
+    "light": {
+      "primary": "#c0508f",
+      "secondary": "#7a5bd6",
+      "canvas": "#f1e9f1",
+      "glow": "#f08ab9",
+      "cool": "#9b7cf0",
+      "sky": "#f5b38a"
+    },
+    "dark": {
+      "primary": "#ee8cc4",
+      "secondary": "#a996f5",
+      "canvas": "#130e18",
+      "glow": "#b04a85",
+      "cool": "#6a4fc0",
+      "sky": "#b0704a"
+    }
+  },
+  {
+    "id": "sable",
+    "name": "Sable",
+    "light": {
+      "primary": "#b0702a",
+      "secondary": "#7c6a4f",
+      "canvas": "#efe8dc",
+      "glow": "#e8b56a",
+      "cool": "#c9a77a",
+      "sky": "#d98a5a"
+    },
+    "dark": {
+      "primary": "#e0a55e",
+      "secondary": "#b8a17c",
+      "canvas": "#15120d",
+      "glow": "#a8743a",
+      "cool": "#7a6448",
+      "sky": "#8a5a3a"
+    }
+  },
+  {
+    "id": "minuit",
+    "name": "Minuit",
+    "light": {
+      "primary": "#0a95a8",
+      "secondary": "#5361e6",
+      "canvas": "#e8ecef",
+      "glow": "#1fb6c9",
+      "cool": "#4b5bff",
+      "sky": "#7a3cff"
+    },
+    "dark": {
+      "primary": "#2fd3e6",
+      "secondary": "#8c97ff",
+      "canvas": "#000000",
+      "glow": "#0e7f8f",
+      "cool": "#2a35b0",
+      "sky": "#4a1fb0"
+    }
+  },
+  {
+    "id": "cerise",
+    "name": "Cerise",
+    "light": {
+      "primary": "#c2264b",
+      "secondary": "#7d3c6b",
+      "canvas": "#f3e8ea",
+      "glow": "#ff6b8a",
+      "cool": "#9c4d82",
+      "sky": "#f2a2a2"
+    },
+    "dark": {
+      "primary": "#ff5d7d",
+      "secondary": "#c47aa9",
+      "canvas": "#140a0d",
+      "glow": "#b0304f",
+      "cool": "#6a2f58",
+      "sky": "#8a4a4a"
+    }
+  }
+]

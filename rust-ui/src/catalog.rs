@@ -4,17 +4,9 @@ use wasm_bindgen::{prelude::*, JsCast};
 use wasm_bindgen_futures::{spawn_local, JsFuture};
 use web_sys::{Element, HtmlInputElement, HtmlSelectElement};
 
-#[derive(serde::Deserialize)]
-struct Tool {
-    id: String,
-    name: String,
-    category: String,
-    description: String,
-    example: String,
-    explanation: String,
-    platforms: String,
-    favorite: bool,
-}
+#[path = "../../shared/catalog.rs"]
+mod model;
+use model::Tool;
 
 fn filter(root: &Element) -> Result<(), JsValue> {
     let search: HtmlInputElement = root
@@ -35,7 +27,7 @@ fn filter(root: &Element) -> Result<(), JsValue> {
         let matches = row
             .get_attribute("data-search")
             .unwrap_or_default()
-            .contains(&search.value().to_lowercase())
+            .contains(&model::normalize(&search.value()))
             && (category.value() == "all"
                 || row.get_attribute("data-category").as_deref()
                     == Some(category.value().as_str()))
@@ -105,7 +97,15 @@ impl Catalog {
             ("all", if english { "All" } else { "Toutes" }),
             ("Réseau", if english { "Network" } else { "Réseau" }),
             ("Système", if english { "System" } else { "Système" }),
-            ("Données", if english { "Data" } else { "Données" }),
+            ("Crypto et données", "Crypto et données"),
+            ("Mémoire", "Mémoire"),
+            ("Fichiers", "Fichiers"),
+            ("Métadonnées", "Métadonnées"),
+            ("Journaux", "Journaux"),
+            ("Analyse statique", "Analyse statique"),
+            ("Images", "Images"),
+            ("Audio", "Audio"),
+            ("Défense", "Défense"),
         ] {
             element(&category, "option", "", label)?.set_attribute("value", value)?;
         }
@@ -169,24 +169,40 @@ impl Catalog {
                     card.set_attribute("data-category", &tool.category)?;
                     card.set_attribute(
                         "data-search",
-                        &format!("{} {} {}", tool.name, tool.category, tool.description)
-                            .to_lowercase(),
+                        &tool.search_index,
                     )?;
                     card.set_attribute(
                         "data-favorite",
                         if tool.favorite { "true" } else { "false" },
                     )?;
-                    let heading = element(&card, "div", "tool-heading", "")?;
-                    let logo = element(&heading, "img", "tool-logo", "")?;
-                    logo.set_attribute("src", &format!("/tool-logos/{}.png", tool.id))?;
-                    logo.set_attribute("alt", &format!("{} — logo officiel", tool.name))?;
-                    logo.set_attribute("width", "36")?;
-                    logo.set_attribute("height", "36")?;
-                    element(&heading, "h2", "", &tool.name)?;
-                    element(&card, "p", "", &tool.description)?;
-                    element(&card, "p", "tool-platforms", &tool.platforms)?;
-                    element(&card, "pre", "tool-example", &tool.example)?;
-                    element(&card, "p", "", &tool.explanation)?;
+                    let heading = element(&card,"button","tool-heading tool-details-open","")?;
+                    heading.set_attribute("type","button")?;
+                    if !tool.logo.is_empty() {
+                        let logo=element(&heading,"img","tool-logo","")?;
+                        logo.set_attribute("src",&format!("/tool-logos/{}.png",tool.logo))?;
+                        logo.set_attribute("alt",&format!("{} — logo officiel",tool.name))?;
+                        logo.set_attribute("width","36")?;logo.set_attribute("height","36")?;
+                    } else {let icon=element(&heading,"span","tool-neutral","◇")?;icon.set_attribute("aria-hidden","true")?;}
+                    element(&heading,"h2","",&tool.name)?;
+                    element(&card,"p","",&tool.description)?;
+                    element(&card,"p","tool-platforms",&tool.platforms)?;
+                    if !tool.example.is_empty(){element(&card,"pre","tool-example",&tool.example)?;element(&card,"p","",&tool.explanation)?;}
+                    let dialog:web_sys::HtmlDialogElement=element(&card,"dialog","pane tool-details","")?.dyn_into()?;
+                    dialog.set_attribute("aria-label",&tool.name)?;
+                    let close=element(&dialog,"button","secondary","Fermer")?;
+                    let d=dialog.clone();listen(&close,"click",Closure::new(move |_|{d.close();}),&handlers)?;
+                    element(&dialog,"h2","",&tool.name)?;
+                    element(&dialog,"p","",&tool.description)?;
+                    for (label,value) in [("Catégorie",tool.category.as_str()),("Licence",tool.license.as_str()),("Compatibilité annoncée",tool.platforms.as_str()),("Maintenance",tool.maintenance.as_str()),("Vérifié le",tool.verified.as_str())]{let row=element(&dialog,"p","tool-metadata","")?;element(&row,"strong","",&format!("{label} : "))?;element(&row,"span","",value)?;}
+                    let links=element(&dialog,"div","platforms","")?;
+                    for (label,key) in [("Site officiel","site"),("Documentation","documentation"),("Licence et conditions","license"),("Dépôt officiel","repository")] {
+                        if tool.link(key).is_some(){link_button(&links,label,&tool.id,key,&handlers)?;}
+                    }
+                    element(&dialog,"h3","","Installation manuelle")?;
+                    for (i,manual) in tool.manual.iter().enumerate(){element(&dialog,"h4","",&manual.os)?;element(&dialog,"p","",&manual.method)?;link_button(&dialog,"Instructions officielles",&tool.id,&format!("manual-{i}"),&handlers)?;}
+                    if !tool.guides.is_empty(){element(&dialog,"h3","","Guides et modèles de l’éditeur")?;for (i,guide) in tool.guides.iter().enumerate(){link_button(&dialog,&guide.label,&tool.id,&format!("guide-{i}"),&handlers)?;}}
+                    element(&dialog,"p","","Les instructions s’ouvrent chez l’éditeur. Vérifie la compatibilité et les conditions avant toute installation.")?;
+                    let d=dialog;listen(&heading,"click",Closure::new(move |_|{let _=d.show_modal();}),&handlers)?;
                     let actions = element(&card, "div", "platforms", "")?;
                     if tool.id == "wireshark" {
                         super::installation::attach(
@@ -310,4 +326,31 @@ impl Drop for Catalog {
         }
         self.root.set_text_content(None);
     }
+}
+
+fn link_button(
+    parent: &Element,
+    label: &str,
+    id: &str,
+    key: &str,
+    listeners: &Rc<RefCell<Vec<(String, Listener)>>>,
+) -> Result<(), JsValue> {
+    let b = element(parent, "button", "secondary tool-reference", label)?;
+    b.set_attribute("type", "button")?;
+    let id = id.to_owned();
+    let key = key.to_owned();
+    listen(
+        &b,
+        "click",
+        Closure::new(move |_| {
+            let args = super::assistant::object(&[
+                ("id", id.clone().into()),
+                ("link", key.clone().into()),
+            ]);
+            spawn_local(async move {
+                let _ = JsFuture::from(invoke("tool_open", args)).await;
+            });
+        }),
+        listeners,
+    )
 }

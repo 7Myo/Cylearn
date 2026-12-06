@@ -1,8 +1,56 @@
 import { useEffect, useRef, useState } from "react";
-import init, { Notebook as RustNotebook, History as RustHistory, Catalog as RustCatalog, RootMePanel as RustRootMePanel, Dashboard as RustDashboard, AssistantSettings as RustAssistantSettings, AssistantChat as RustAssistantChat } from "./rust-ui/cylearn_ui.js";
+import init, { flushAppearance, Notebook as RustNotebook, History as RustHistory, Catalog as RustCatalog, RootMePanel as RustRootMePanel, Dashboard as RustDashboard, GithubProfile as RustGithubProfile, UpdatePanel as RustUpdatePanel, AppearanceController as RustAppearanceController, AppearanceSettings as RustAppearanceSettings, AssistantSettings as RustAssistantSettings, AssistantChat as RustAssistantChat } from "./rust-ui/cylearn_ui.js";
 import wasmUrl from "./rust-ui/cylearn_ui_bg.wasm?url";
 
 let ready: Promise<unknown> | undefined;
+export async function flushAppearanceBeforeClose() {
+  ready ??= init({ module_or_path: wasmUrl });
+  await ready;
+  await flushAppearance();
+}
+export function GithubProfileView() {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let active = true;
+    let view: RustGithubProfile | undefined;
+    ready ??= init({ module_or_path: wasmUrl });
+    void ready.then(() => { if (active && host.current) view = new RustGithubProfile(host.current); });
+    return () => { active = false; view?.free(); };
+  }, []);
+  return <div ref={host} />;
+}
+export function UpdateView() {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let active = true;
+    let view: RustUpdatePanel | undefined;
+    ready ??= init({ module_or_path: wasmUrl });
+    void ready.then(() => { if (active && host.current) view = new RustUpdatePanel(host.current); });
+    return () => { active = false; view?.free(); };
+  }, []);
+  return <div ref={host} />;
+}
+export function AppearanceBoot() {
+  useEffect(() => {
+    let active = true;
+    let view: RustAppearanceController | undefined;
+    ready ??= init({ module_or_path: wasmUrl });
+    void ready.then(() => { if (active) view = new RustAppearanceController(); });
+    return () => { active = false; view?.free(); };
+  }, []);
+  return null;
+}
+export function AppearanceSettingsView() {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let active = true;
+    let view: RustAppearanceSettings | undefined;
+    ready ??= init({ module_or_path: wasmUrl });
+    void ready.then(() => { if (active && host.current) view = new RustAppearanceSettings(host.current); });
+    return () => { active = false; view?.free(); };
+  }, []);
+  return <div ref={host} />;
+}
 export function AssistantChatView({ english, sessionId }: { english: boolean; sessionId: number }) {
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);

@@ -7,7 +7,7 @@ use std::{
     },
     time::{Duration, Instant},
 };
-use tauri::{async_runtime::spawn_blocking, State};
+use tauri::{async_runtime::spawn_blocking, AppHandle, Manager, State};
 
 #[derive(Default)]
 pub struct InstallState(Arc<AtomicBool>);
@@ -113,10 +113,14 @@ pub struct InstallResult {
 
 #[tauri::command]
 pub async fn tool_install(
+    app: AppHandle,
     id: String,
     accepted: bool,
     state: State<'_, InstallState>,
 ) -> Result<InstallResult, &'static str> {
+    if app.state::<crate::updater::UpdateState>().busy() {
+        return Err("updateBusy");
+    }
     validate(&id)?;
     if !accepted {
         return Err("installationNotConfirmed");

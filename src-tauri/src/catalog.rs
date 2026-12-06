@@ -1,28 +1,14 @@
 use crate::preferences::{database_path, open};
-use serde::Serialize;
 use tauri::{async_runtime::spawn_blocking, AppHandle};
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Tool {
-    id: &'static str,
-    name: &'static str,
-    category: &'static str,
-    description: &'static str,
-    example: &'static str,
-    explanation: &'static str,
-    url: &'static str,
-    platforms: &'static str,
-    favorite: bool,
-}
-
+#[path = "../../shared/catalog.rs"]
+mod model;
+use model::Tool;
 fn tools() -> Vec<Tool> {
-    vec![
-        Tool { id: "wireshark", name: "Wireshark", category: "Réseau", description: "Analyse de captures réseau provenant de tes propres exercices.", example: "tshark -r exercice.pcapng -c 10", explanation: "Lit dix paquets d’un fichier local ; aucune capture réseau n’est démarrée.", url: "https://www.wireshark.org/download.html", platforms: "Windows · Linux", favorite: false },
-        Tool { id: "sysinternals", name: "Microsoft Sysinternals", category: "Système", description: "Observation des processus et diagnostic du système Windows.", example: "handle.exe -p monprogramme.exe", explanation: "Liste les handles du processus indiqué. Certaines informations exigent des droits supplémentaires.", url: "https://learn.microsoft.com/en-us/sysinternals/downloads/", platforms: "Windows", favorite: false },
-        Tool { id: "cyberchef", name: "CyberChef", category: "Données", description: "Encodage, décodage et analyse de données pour les exercices.", example: "From Base64 → To Hex", explanation: "Exemple de recette dans CyberChef ; utilise des données de test et sa distribution locale pour les données privées.", url: "https://github.com/gchq/CyberChef", platforms: "Windows · Linux (application web locale)", favorite: false },
-        Tool { id: "powershell", name: "Windows PowerShell", category: "Système", description: "Inspection locale et apprentissage de l’environnement Windows.", example: "Get-FileHash -Algorithm SHA256 .\\exercice.txt", explanation: "Calcule l’empreinte SHA-256 d’un fichier local pour vérifier son intégrité.", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash", platforms: "Windows (fourni par le système)", favorite: false },
-    ]
+    let mut tools = model::embedded();
+    for t in &mut tools {
+        t.search_index = t.index();
+    }
+    tools
 }
 
 #[tauri::command]
@@ -36,18 +22,35 @@ pub async fn tool_catalog(
         let mut tools = tools();
         for tool in &mut tools {
             if english.unwrap_or(false) {
-                let (description, explanation) = match tool.id {
-                    "wireshark" => ("Analyze network captures from your own exercises.", "Reads ten packets from a local file; no live capture is started."),
-                    "sysinternals" => ("Inspect processes and diagnose Windows systems.", "Lists handles owned by the named process. Some details require additional permissions."),
-                    "cyberchef" => ("Encode, decode and analyze exercise data.", "Example CyberChef recipe. Use test data and the local distribution for private information."),
-                    _ => ("Inspect local files and learn the Windows environment.", "Computes the SHA-256 digest of a local file to check its integrity."),
+                let translated = match tool.id.as_str() {
+                    "wireshark" => Some((
+                        "Inspect packet captures and learn network protocols.",
+                        "Reads ten packets from a local file; no capture starts.",
+                    )),
+                    "sysinternals" => Some((
+                        "Inspect local processes and Windows diagnostics.",
+                        "Lists handles owned by the selected process.",
+                    )),
+                    "cyberchef" => Some((
+                        "Local recipes for encodings, hashes and data transformations.",
+                        "Example recipe on test data; no command is executed.",
+                    )),
+                    "powershell" => Some((
+                        "Inspect local files and learn the Windows environment.",
+                        "Computes a local file digest.",
+                    )),
+                    _ => None,
                 };
-                tool.description = description; tool.explanation = explanation;
+                if let Some((description, explanation)) = translated {
+                    tool.description = description.into();
+                    tool.explanation = explanation.into();
+                    tool.search_index = tool.index();
+                }
             }
             tool.favorite = db
                 .query_row(
                     "SELECT EXISTS(SELECT 1 FROM tool_favorites WHERE tool_id=?1)",
-                    [tool.id],
+                    [&tool.id],
                     |row| row.get(0),
                 )
                 .map_err(|_| "storageUnavailable")?;
@@ -82,12 +85,13 @@ pub async fn tool_favorite(app: AppHandle, id: String, favorite: bool) -> Result
 }
 
 #[tauri::command]
-pub async fn tool_open(id: String) -> Result<(), &'static str> {
-    let url = tools()
-        .into_iter()
-        .find(|tool| tool.id == id)
-        .ok_or("invalidTool")?
-        .url;
+pub async fn tool_open(id: String, link: Option<String>) -> Result<(), &'static str> {
+    let tools = tools();
+    let tool = tools.iter().find(|t| t.id == id).ok_or("invalidTool")?;
+    let url = tool
+        .link(link.as_deref().unwrap_or("site"))
+        .ok_or("invalidToolLink")?
+        .to_owned();
     spawn_blocking(move || open::that_detached(url))
         .await
         .map_err(|_| "platformUnavailable")?
@@ -100,10 +104,32 @@ mod tests {
     #[test]
     fn catalog_has_unique_identifiers_and_https_sources() {
         let tools = tools();
-        let ids: std::collections::HashSet<_> = tools.iter().map(|tool| tool.id).collect();
+        let ids: std::collections::HashSet<_> = tools.iter().map(|tool| &tool.id).collect();
         assert_eq!(ids.len(), tools.len());
+        assert!(tools.len() >= 25);
+        for tool in &tools {
+            for key in ["site", "documentation", "license"]
+                .into_iter()
+                .map(str::to_owned)
+                .chain((0..tool.manual.len()).map(|i| format!("manual-{i}")))
+                .chain((0..tool.guides.len()).map(|i| format!("guide-{i}")))
+            {
+                let url = reqwest::Url::parse(tool.link(&key).unwrap()).unwrap();
+                assert_eq!(url.scheme(), "https");
+                assert!(url.host_str().is_some());
+                assert!(url.username().is_empty());
+            }
+        }
+        assert_eq!(model::normalize("MÉTADONNÉES"), "metadonnees");
         assert!(tools
             .iter()
-            .all(|tool| tool.url.starts_with("https://") && !tool.example.is_empty()));
+            .find(|t| t.id == "exiftool")
+            .unwrap()
+            .search_index
+            .contains("metadonnees"));
+
+        assert!(tools.iter().all(|tool| tool.url.starts_with("https://")
+            && !tool.license.is_empty()
+            && !tool.manual.is_empty()));
     }
 }

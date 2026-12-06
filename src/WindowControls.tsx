@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Maximize, Minimize, Minus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { flushAppearanceBeforeClose } from "./Notebook.tsx";
 import type { Copy } from "./copy.ts";
 
 export function WindowControls({ labels }: { labels: Copy }) {
@@ -44,6 +45,7 @@ export function WindowControls({ labels }: { labels: Copy }) {
         await window.setFullscreen(!fullscreen);
         setFullscreen(!fullscreen);
       } else {
+        if (action === "close") await flushAppearanceBeforeClose();
         await window[action]();
       }
     } catch {
@@ -54,6 +56,7 @@ export function WindowControls({ labels }: { labels: Copy }) {
   async function closeTerminals() {
     setClosing(true);
     try {
+      await flushAppearanceBeforeClose();
       await invoke("terminal_close_all");
       await getCurrentWindow().close();
     } catch {
@@ -72,7 +75,7 @@ export function WindowControls({ labels }: { labels: Copy }) {
         </button>
       </div>
       {error && <span role="alert" className="window-error">{labels.windowError}</span>}
-      {installationActive && <span role="status" className="window-error">{labels.nav.accueil === "Home" ? "Finish the tool installation before closing Cylearn." : "Termine l’installation de l’outil avant de fermer Cylearn."}</span>}
+      {installationActive && <span role="status" className="window-error">{labels.nav.accueil === "Home" ? "Finish the installation or update before closing Cylearn." : "Termine l’installation ou la mise à jour avant de fermer Cylearn."}</span>}
       <dialog ref={dialog} className="page-search pane" onClose={() => setConfirmClose(false)}>
         <p>{labels.terminalExit}</p>
         {error && <p role="alert" className="inline-error">{labels.windowError}</p>}

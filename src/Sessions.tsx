@@ -152,7 +152,7 @@ export function Sessions({ labels, notifications }: { labels: Copy; notification
           </div>
         )}
       </section>
-      {current && <section className="session-details pane">
+      {current && <section className="session-details pane" data-session-id={current.id}>
         <div className="session-details-head">
           <div><p className="session-kicker">{labels.sessionDetails}</p><h2>{current.title || `CTF #${current.id}`}</h2></div>
           <span className={`session-status ${running ? "is-running" : ""}`}>{current.completedAt ? labels.sessionFinished : running ? labels.sessionRunning : labels.sessionPaused}</span>

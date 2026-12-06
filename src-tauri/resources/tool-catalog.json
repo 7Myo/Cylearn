@@ -1,0 +1,952 @@
+[
+  {
+    "id": "wireshark",
+    "name": "Wireshark",
+    "category": "Réseau",
+    "description": "Inspection de captures PCAP/PCAPNG et apprentissage des protocoles.",
+    "example": "tshark -r exercice.pcapng -c 10",
+    "explanation": "Lecture locale de dix paquets ; aucune capture démarrée.",
+    "url": "https://www.wireshark.org/download.html",
+    "documentation": "https://www.wireshark.org/docs/",
+    "repository": "https://github.com/wireshark/wireshark",
+    "license": "GPL-2.0-or-later",
+    "licenseUrl": "https://github.com/wireshark/wireshark",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-06. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Installateur officiel Windows ; choisir les composants et examiner les conditions Npcap.",
+        "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterBuildInstall.html"
+      },
+      {
+        "os": "Linux",
+        "method": "Paquet de distribution ou compilation selon le chapitre UNIX officiel.",
+        "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterBuildInstall.html"
+      },
+      {
+        "os": "macOS",
+        "method": "Image disque macOS officielle selon les prérequis publiés.",
+        "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterBuildInstall.html"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Guide utilisateur",
+        "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterBuildInstall.html"
+      }
+    ],
+    "logo": "wireshark",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "sysinternals",
+    "name": "Microsoft Sysinternals",
+    "category": "Système",
+    "description": "Diagnostic local des processus, fichiers et événements Windows.",
+    "example": "handle.exe -p monprogramme.exe",
+    "explanation": "Liste les handles du processus indiqué. Droits supplémentaires possibles.",
+    "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/",
+    "documentation": "https://learn.microsoft.com/en-us/sysinternals/",
+    "repository": "",
+    "license": "Propriétaire — conditions Microsoft Sysinternals",
+    "licenseUrl": "https://learn.microsoft.com/en-us/sysinternals/license-terms",
+    "platforms": "Windows ; outils Linux distincts selon les produits",
+    "maintenance": "Informations publiées par l’éditeur ; calendrier de support non garanti.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Télécharger la suite ou un outil depuis sa fiche Microsoft, extraire l’archive et lire ses conditions.",
+        "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/"
+      }
+    ],
+    "guides": [],
+    "logo": "sysinternals",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "cyberchef",
+    "name": "CyberChef",
+    "category": "Crypto et données",
+    "description": "Recettes locales pour encodages, empreintes et transformations de données.",
+    "example": "From Base64 → To Hex",
+    "explanation": "Exemple de recette sur des données de test ; aucune commande exécutée.",
+    "url": "https://github.com/gchq/CyberChef",
+    "documentation": "https://github.com/gchq/CyberChef/wiki",
+    "repository": "https://github.com/gchq/CyberChef",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/gchq/CyberChef",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-05. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Télécharger la distribution autonome des Releases et ouvrir son HTML localement.",
+        "url": "https://github.com/gchq/CyberChef/releases"
+      },
+      {
+        "os": "Linux",
+        "method": "Même distribution web autonome ; conserver les données sensibles localement.",
+        "url": "https://github.com/gchq/CyberChef/releases"
+      },
+      {
+        "os": "macOS",
+        "method": "Distribution web autonome officielle dans un navigateur local.",
+        "url": "https://github.com/gchq/CyberChef/releases"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Wiki et recettes",
+        "url": "https://github.com/gchq/CyberChef/wiki"
+      }
+    ],
+    "logo": "cyberchef",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "powershell",
+    "name": "Windows PowerShell",
+    "category": "Système",
+    "description": "Inspection de fichiers et apprentissage de l’environnement Windows.",
+    "example": "Get-FileHash -Algorithm SHA256 .\\exercice.txt",
+    "explanation": "Calcule une empreinte de fichier local.",
+    "url": "https://learn.microsoft.com/en-us/powershell/scripting/windows-powershell/overview",
+    "documentation": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash",
+    "repository": "",
+    "license": "Composant Windows propriétaire ; distinct de PowerShell 7 MIT",
+    "licenseUrl": "https://learn.microsoft.com/en-us/powershell/scripting/windows-powershell/overview",
+    "platforms": "Windows (composant système)",
+    "maintenance": "Informations publiées par l’éditeur ; calendrier de support non garanti.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Composant Windows PowerShell du système ; pour PowerShell 7, suivre la documentation distincte Microsoft.",
+        "url": "https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows"
+      }
+    ],
+    "guides": [],
+    "logo": "powershell",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "tshark",
+    "name": "TShark",
+    "category": "Réseau",
+    "description": "Analyse en ligne de commande des captures réseau sauvegardées.",
+    "example": "",
+    "explanation": "",
+    "url": "https://www.wireshark.org/download.html",
+    "documentation": "https://www.wireshark.org/docs/man-pages/tshark.html",
+    "repository": "https://github.com/wireshark/wireshark",
+    "license": "GPL-2.0-or-later",
+    "licenseUrl": "https://github.com/wireshark/wireshark",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-06. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Composant TShark de la distribution officielle Wireshark.",
+        "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterBuildInstall.html"
+      },
+      {
+        "os": "Linux",
+        "method": "Paquet Wireshark/TShark ou compilation selon le guide UNIX officiel.",
+        "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterBuildInstall.html"
+      },
+      {
+        "os": "macOS",
+        "method": "Composant en ligne de commande de Wireshark selon le guide macOS.",
+        "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterBuildInstall.html"
+      }
+    ],
+    "guides": [],
+    "logo": "wireshark",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "tcpdump",
+    "name": "tcpdump",
+    "category": "Réseau",
+    "description": "Lecture et filtrage de captures réseau pour l’analyse de traces.",
+    "example": "",
+    "explanation": "",
+    "url": "https://www.tcpdump.org/",
+    "documentation": "https://github.com/the-tcpdump-group/tcpdump",
+    "repository": "https://github.com/the-tcpdump-group/tcpdump",
+    "license": "BSD-3-Clause",
+    "licenseUrl": "https://github.com/the-tcpdump-group/tcpdump/blob/master/LICENSE",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-06. Aucune garantie de support. Site tcpdump.org non accessible depuis l’environnement de vérification ; dépôt amont vérifié.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Pas d’installateur Windows validé ici ; consulter la compilation Windows et ses dépendances officielles.",
+        "url": "https://github.com/the-tcpdump-group/tcpdump/blob/master/doc/README.windows.md"
+      },
+      {
+        "os": "Linux",
+        "method": "Paquet de distribution recommandé par le projet ou compilation avec libpcap selon INSTALL.md.",
+        "url": "https://github.com/the-tcpdump-group/tcpdump/blob/master/INSTALL.md"
+      },
+      {
+        "os": "macOS",
+        "method": "Consulter les dépendances libpcap et les instructions de compilation du projet.",
+        "url": "https://github.com/the-tcpdump-group/tcpdump/blob/master/INSTALL.md"
+      }
+    ],
+    "guides": [],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "volatility3",
+    "name": "Volatility 3",
+    "category": "Mémoire",
+    "description": "Analyse hors ligne d’images mémoire et de leurs symboles.",
+    "example": "",
+    "explanation": "",
+    "url": "https://volatilityfoundation.org/",
+    "documentation": "https://volatility3.readthedocs.io/en/latest/",
+    "repository": "https://github.com/volatilityfoundation/volatility3",
+    "license": "Volatility Software License 1.0",
+    "licenseUrl": "https://volatilityfoundation.org/license/vsl-v1.0",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-04. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Installer Python compatible et le paquet volatility3 dans un environnement virtuel selon le README.",
+        "url": "https://github.com/volatilityfoundation/volatility3"
+      },
+      {
+        "os": "Linux",
+        "method": "Paquet Python volatility3 en environnement virtuel ; préparer les symboles nécessaires.",
+        "url": "https://github.com/volatilityfoundation/volatility3"
+      },
+      {
+        "os": "macOS",
+        "method": "Installation Python décrite par le projet ; symboles mémoire à fournir.",
+        "url": "https://github.com/volatilityfoundation/volatility3"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Documentation et tutoriels",
+        "url": "https://volatility3.readthedocs.io/en/latest/"
+      }
+    ],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "autopsy",
+    "name": "Autopsy",
+    "category": "Fichiers",
+    "description": "Examen de disques et de fichiers avec une interface forensic.",
+    "example": "",
+    "explanation": "",
+    "url": "https://www.sleuthkit.org/autopsy/",
+    "documentation": "https://www.sleuthkit.org/autopsy/docs.php",
+    "repository": "https://github.com/sleuthkit/autopsy",
+    "license": "Apache-2.0 ; dépendances sous licences distinctes",
+    "licenseUrl": "https://github.com/sleuthkit/autopsy",
+    "platforms": "Windows ; portages Linux/macOS à compiler, validation éditeur limitée",
+    "maintenance": "Non archivé ; activité du dépôt 2026-06-20. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Installateur Windows officiel avec dépendances groupées, depuis la page de téléchargement.",
+        "url": "https://www.sleuthkit.org/autopsy/download.php"
+      },
+      {
+        "os": "Linux",
+        "method": "Pas d’installateur Linux validé ; instructions de compilation du dépôt.",
+        "url": "https://github.com/sleuthkit/autopsy"
+      },
+      {
+        "os": "macOS",
+        "method": "Pas d’installateur macOS validé ; instructions de compilation du dépôt.",
+        "url": "https://github.com/sleuthkit/autopsy"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Guides officiels",
+        "url": "https://www.sleuthkit.org/autopsy/docs.php"
+      }
+    ],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "sleuthkit",
+    "name": "The Sleuth Kit",
+    "category": "Fichiers",
+    "description": "Outils de lecture de systèmes de fichiers et d’images disque.",
+    "example": "",
+    "explanation": "",
+    "url": "https://www.sleuthkit.org/sleuthkit/",
+    "documentation": "https://www.sleuthkit.org/sleuthkit/docs.php",
+    "repository": "https://github.com/sleuthkit/sleuthkit",
+    "license": "Licences multiples (CPL/IBM, GPL, BSD/MIT et composants Apache) ; consulter les textes par composant",
+    "licenseUrl": "https://github.com/sleuthkit/sleuthkit/tree/develop-4.1x/licenses",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-02. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Consulter les distributions et les instructions Windows du projet.",
+        "url": "https://www.sleuthkit.org/sleuthkit/download.php"
+      },
+      {
+        "os": "Linux",
+        "method": "Compilation avec les dépendances et étapes de INSTALL.txt.",
+        "url": "https://github.com/sleuthkit/sleuthkit/blob/develop-4.1x/INSTALL.txt"
+      },
+      {
+        "os": "macOS",
+        "method": "Compilation selon INSTALL.txt ; vérifier les dépendances locales.",
+        "url": "https://github.com/sleuthkit/sleuthkit/blob/develop-4.1x/INSTALL.txt"
+      }
+    ],
+    "guides": [],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "exiftool",
+    "name": "ExifTool",
+    "category": "Métadonnées",
+    "description": "Lecture et comparaison des métadonnées de fichiers et d’images.",
+    "example": "",
+    "explanation": "",
+    "url": "https://exiftool.org/",
+    "documentation": "https://github.com/exiftool/exiftool",
+    "repository": "https://github.com/exiftool/exiftool",
+    "license": "Artistic License ou GPL, mêmes conditions que Perl",
+    "licenseUrl": "https://github.com/exiftool/exiftool",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-03. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Distribution Windows ou installation Perl selon la notice officielle.",
+        "url": "https://github.com/exiftool/exiftool/blob/master/html/install.html"
+      },
+      {
+        "os": "Linux",
+        "method": "Distribution Perl ; instructions d’installation et dépendances dans la notice.",
+        "url": "https://github.com/exiftool/exiftool/blob/master/html/install.html"
+      },
+      {
+        "os": "macOS",
+        "method": "Paquet macOS du site ou installation Perl décrite par l’éditeur.",
+        "url": "https://github.com/exiftool/exiftool/blob/master/html/install.html"
+      }
+    ],
+    "guides": [],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "hayabusa",
+    "name": "Hayabusa",
+    "category": "Journaux",
+    "description": "Chronologies et détections dans les journaux Windows EVTX.",
+    "example": "",
+    "explanation": "",
+    "url": "https://github.com/Yamato-Security/hayabusa",
+    "documentation": "https://github.com/Yamato-Security/hayabusa",
+    "repository": "https://github.com/Yamato-Security/hayabusa",
+    "license": "AGPL-3.0",
+    "licenseUrl": "https://github.com/Yamato-Security/hayabusa",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-06. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Archive binaire Windows depuis les Releases officielles ; extraire et lire les prérequis.",
+        "url": "https://github.com/Yamato-Security/hayabusa/releases"
+      },
+      {
+        "os": "Linux",
+        "method": "Binaire Linux officiel ou compilation/installation selon le README.",
+        "url": "https://github.com/Yamato-Security/hayabusa"
+      },
+      {
+        "os": "macOS",
+        "method": "Consulter les distributions et prérequis macOS du dépôt ; compilation si aucun binaire adapté.",
+        "url": "https://github.com/Yamato-Security/hayabusa"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Guide du projet",
+        "url": "https://github.com/Yamato-Security/hayabusa"
+      }
+    ],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "chainsaw",
+    "name": "Chainsaw",
+    "category": "Journaux",
+    "description": "Recherche et détection dans des artefacts forensic Windows.",
+    "example": "",
+    "explanation": "",
+    "url": "https://github.com/WithSecureOpenSource/chainsaw",
+    "documentation": "https://github.com/WithSecureOpenSource/chainsaw",
+    "repository": "https://github.com/WithSecureOpenSource/chainsaw",
+    "license": "GPL-3.0",
+    "licenseUrl": "https://github.com/WithSecureOpenSource/chainsaw",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-11-29. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Archive binaire Windows depuis les Releases officielles ; extraire et lire les prérequis.",
+        "url": "https://github.com/WithSecureOpenSource/chainsaw/releases"
+      },
+      {
+        "os": "Linux",
+        "method": "Binaire Linux officiel ou compilation/installation selon le README.",
+        "url": "https://github.com/WithSecureOpenSource/chainsaw"
+      },
+      {
+        "os": "macOS",
+        "method": "Consulter les distributions et prérequis macOS du dépôt ; compilation si aucun binaire adapté.",
+        "url": "https://github.com/WithSecureOpenSource/chainsaw"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Guide du projet",
+        "url": "https://github.com/WithSecureOpenSource/chainsaw"
+      }
+    ],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "capa",
+    "name": "capa",
+    "category": "Analyse statique",
+    "description": "Identification des capacités d’un exécutable sans lancer l’échantillon.",
+    "example": "",
+    "explanation": "",
+    "url": "https://github.com/mandiant/capa",
+    "documentation": "https://github.com/mandiant/capa",
+    "repository": "https://github.com/mandiant/capa",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/mandiant/capa",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-04. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Archive binaire Windows depuis les Releases officielles ; extraire et lire les prérequis.",
+        "url": "https://github.com/mandiant/capa/releases"
+      },
+      {
+        "os": "Linux",
+        "method": "Binaire Linux officiel ou compilation/installation selon le README.",
+        "url": "https://github.com/mandiant/capa"
+      },
+      {
+        "os": "macOS",
+        "method": "Consulter les distributions et prérequis macOS du dépôt ; compilation si aucun binaire adapté.",
+        "url": "https://github.com/mandiant/capa"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Guide du projet",
+        "url": "https://github.com/mandiant/capa"
+      }
+    ],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "floss",
+    "name": "FLOSS",
+    "category": "Analyse statique",
+    "description": "Extraction de chaînes, notamment obfusquées, depuis des fichiers exécutables.",
+    "example": "",
+    "explanation": "",
+    "url": "https://github.com/mandiant/flare-floss",
+    "documentation": "https://github.com/mandiant/flare-floss",
+    "repository": "https://github.com/mandiant/flare-floss",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/mandiant/flare-floss",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-04. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Archive binaire Windows depuis les Releases officielles ; extraire et lire les prérequis.",
+        "url": "https://github.com/mandiant/flare-floss/releases"
+      },
+      {
+        "os": "Linux",
+        "method": "Binaire Linux officiel ou compilation/installation selon le README.",
+        "url": "https://github.com/mandiant/flare-floss"
+      },
+      {
+        "os": "macOS",
+        "method": "Consulter les distributions et prérequis macOS du dépôt ; compilation si aucun binaire adapté.",
+        "url": "https://github.com/mandiant/flare-floss"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Guide du projet",
+        "url": "https://github.com/mandiant/flare-floss"
+      }
+    ],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "category": "Analyse statique",
+    "description": "Lecture, désassemblage et décompilation de programmes autorisés.",
+    "example": "",
+    "explanation": "",
+    "url": "https://github.com/NationalSecurityAgency/ghidra",
+    "documentation": "https://github.com/NationalSecurityAgency/ghidra",
+    "repository": "https://github.com/NationalSecurityAgency/ghidra",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/NationalSecurityAgency/ghidra",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-04. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Installer le JDK exigé par la release, extraire sa distribution et suivre Getting Started.",
+        "url": "https://github.com/NationalSecurityAgency/ghidra"
+      },
+      {
+        "os": "Linux",
+        "method": "Même distribution ; JDK compatible et prérequis natifs selon le README.",
+        "url": "https://github.com/NationalSecurityAgency/ghidra"
+      },
+      {
+        "os": "macOS",
+        "method": "Même distribution ; suivre les instructions macOS et JDK du projet.",
+        "url": "https://github.com/NationalSecurityAgency/ghidra"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Cours GhidraClass",
+        "url": "https://github.com/NationalSecurityAgency/ghidra/tree/master/GhidraDocs/GhidraClass"
+      }
+    ],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "audacity",
+    "name": "Audacity",
+    "category": "Audio",
+    "description": "Inspection visuelle et auditive de fichiers audio de test.",
+    "example": "",
+    "explanation": "",
+    "url": "https://www.audacityteam.org/download/",
+    "documentation": "https://www.audacityteam.org/help/",
+    "repository": "https://github.com/audacity/audacity",
+    "license": "GPL-3.0 ; majorité des fichiers GPL-2.0-or-later",
+    "licenseUrl": "https://github.com/audacity/audacity/blob/master/LICENSE.txt",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-06. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Téléchargement direct Windows de l’éditeur ; choisir l’architecture et lire ses conditions.",
+        "url": "https://www.audacityteam.org/download/"
+      },
+      {
+        "os": "Linux",
+        "method": "AppImage officielle compatible avec l’architecture locale.",
+        "url": "https://www.audacityteam.org/download/"
+      },
+      {
+        "os": "macOS",
+        "method": "Distribution macOS de l’éditeur adaptée au processeur.",
+        "url": "https://www.audacityteam.org/download/"
+      }
+    ],
+    "guides": [],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "sonic-visualiser",
+    "name": "Sonic Visualiser",
+    "category": "Audio",
+    "description": "Spectrogrammes et annotations de signaux audio.",
+    "example": "",
+    "explanation": "",
+    "url": "https://www.sonicvisualiser.org/download.html",
+    "documentation": "https://www.sonicvisualiser.org/documentation.html",
+    "repository": "https://github.com/sonic-visualiser/sonic-visualiser",
+    "license": "GPL-2.0-or-later",
+    "licenseUrl": "https://github.com/sonic-visualiser/sonic-visualiser",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-10-18. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Installateur Windows x64 officiel.",
+        "url": "https://www.sonicvisualiser.org/download.html"
+      },
+      {
+        "os": "Linux",
+        "method": "AppImage ou paquet Ubuntu officiel selon la distribution.",
+        "url": "https://www.sonicvisualiser.org/download.html"
+      },
+      {
+        "os": "macOS",
+        "method": "Distribution macOS officielle Intel/ARM.",
+        "url": "https://www.sonicvisualiser.org/download.html"
+      }
+    ],
+    "guides": [],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "gimp",
+    "name": "GIMP",
+    "category": "Images",
+    "description": "Examen visuel, canaux et retouches sur des copies d’images.",
+    "example": "",
+    "explanation": "",
+    "url": "https://www.gimp.org/downloads/",
+    "documentation": "https://docs.gimp.org/",
+    "repository": "https://gitlab.gnome.org/GNOME/gimp",
+    "license": "GPL-3.0-or-later",
+    "licenseUrl": "https://www.gimp.org/about/COPYING",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Informations publiées par l’éditeur ; calendrier de support non garanti.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Installateur Windows publié par GIMP, adapté à l’architecture.",
+        "url": "https://www.gimp.org/downloads/"
+      },
+      {
+        "os": "Linux",
+        "method": "AppImage ou distribution Flathub indiquée par GIMP.",
+        "url": "https://www.gimp.org/downloads/"
+      },
+      {
+        "os": "macOS",
+        "method": "Distribution macOS officielle adaptée au processeur.",
+        "url": "https://www.gimp.org/downloads/"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Tutoriels GIMP",
+        "url": "https://www.gimp.org/tutorials/"
+      }
+    ],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "imagemagick",
+    "name": "ImageMagick",
+    "category": "Images",
+    "description": "Informations, conversions et transformations d’images locales.",
+    "example": "",
+    "explanation": "",
+    "url": "https://imagemagick.org/download/",
+    "documentation": "https://imagemagick.org/",
+    "repository": "https://github.com/ImageMagick/ImageMagick",
+    "license": "ImageMagick License",
+    "licenseUrl": "https://imagemagick.org/license/",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-06. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Binaire Windows officiel ; choisir précision et architecture selon la page.",
+        "url": "https://imagemagick.org/download/"
+      },
+      {
+        "os": "Linux",
+        "method": "AppImage officielle ou compilation depuis les sources ; appliquer une politique de sécurité.",
+        "url": "https://imagemagick.org/download/"
+      },
+      {
+        "os": "macOS",
+        "method": "Méthode macOS indiquée par l’éditeur ou compilation depuis les sources.",
+        "url": "https://imagemagick.org/download/"
+      }
+    ],
+    "guides": [],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "openssl",
+    "name": "OpenSSL",
+    "category": "Crypto et données",
+    "description": "Empreintes, certificats et primitives cryptographiques.",
+    "example": "",
+    "explanation": "",
+    "url": "https://openssl-library.org/",
+    "documentation": "https://docs.openssl.org/",
+    "repository": "https://github.com/openssl/openssl",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/openssl/openssl",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-06. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Pas de binaire Windows amont validé ici ; compiler selon INSTALL.md et la notice Windows officielle.",
+        "url": "https://github.com/openssl/openssl/blob/master/INSTALL.md"
+      },
+      {
+        "os": "Linux",
+        "method": "Compilation amont selon INSTALL.md ou paquet maintenu par la distribution.",
+        "url": "https://github.com/openssl/openssl/blob/master/INSTALL.md"
+      },
+      {
+        "os": "macOS",
+        "method": "Compilation avec les prérequis de la plateforme selon INSTALL.md.",
+        "url": "https://github.com/openssl/openssl/blob/master/INSTALL.md"
+      }
+    ],
+    "guides": [],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "yara",
+    "name": "YARA",
+    "category": "Défense",
+    "description": "Règles pour identifier des motifs dans des fichiers autorisés.",
+    "example": "",
+    "explanation": "",
+    "url": "https://github.com/VirusTotal/yara",
+    "documentation": "https://yara.readthedocs.io/en/stable/",
+    "repository": "https://github.com/VirusTotal/yara",
+    "license": "BSD-3-Clause",
+    "licenseUrl": "https://github.com/VirusTotal/yara",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-05. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Archive Windows des Releases officielles ; lire les prérequis.",
+        "url": "https://github.com/VirusTotal/yara/releases"
+      },
+      {
+        "os": "Linux",
+        "method": "Compilation selon les instructions Getting Started officielles.",
+        "url": "https://yara.readthedocs.io/en/stable/"
+      },
+      {
+        "os": "macOS",
+        "method": "Compilation selon les instructions officielles ; vérifier les dépendances.",
+        "url": "https://yara.readthedocs.io/en/stable/"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Écrire des règles",
+        "url": "https://yara.readthedocs.io/en/stable/writingrules.html"
+      }
+    ],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "sigma-cli",
+    "name": "Sigma CLI",
+    "category": "Défense",
+    "description": "Validation et conversion de règles de détection Sigma.",
+    "example": "",
+    "explanation": "",
+    "url": "https://github.com/SigmaHQ/sigma-cli",
+    "documentation": "https://github.com/SigmaHQ/sigma-cli",
+    "repository": "https://github.com/SigmaHQ/sigma-cli",
+    "license": "LGPL-2.1 ; licences des règles et backends distinctes",
+    "licenseUrl": "https://github.com/SigmaHQ/sigma-cli",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-05. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Installation Python sigma-cli selon le README ; environnement isolé recommandé.",
+        "url": "https://github.com/SigmaHQ/sigma-cli"
+      },
+      {
+        "os": "Linux",
+        "method": "Installation Python selon le README, puis backends nécessaires explicitement.",
+        "url": "https://github.com/SigmaHQ/sigma-cli"
+      },
+      {
+        "os": "macOS",
+        "method": "Même installation Python selon la version prise en charge.",
+        "url": "https://github.com/SigmaHQ/sigma-cli"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Documentation Sigma",
+        "url": "https://sigmahq.io/docs/"
+      }
+    ],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "velociraptor",
+    "name": "Velociraptor",
+    "category": "Défense",
+    "description": "Collecte et recherche d’artefacts sur des systèmes autorisés.",
+    "example": "",
+    "explanation": "",
+    "url": "https://docs.velociraptor.app/",
+    "documentation": "https://docs.velociraptor.app/",
+    "repository": "https://github.com/Velocidex/velociraptor",
+    "license": "AGPL-3.0 ; composants tiers distincts",
+    "licenseUrl": "https://github.com/Velocidex/velociraptor/blob/master/LICENSE",
+    "platforms": "Windows · Linux · macOS",
+    "maintenance": "Non archivé ; activité du dépôt 2026-12-04. Aucune garantie de support.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Binaire Windows officiel ; consulter le guide avant toute configuration de client/serveur.",
+        "url": "https://github.com/Velocidex/velociraptor/releases"
+      },
+      {
+        "os": "Linux",
+        "method": "Binaire Linux officiel et guide de déploiement ; aucune collecte lancée par Cylearn.",
+        "url": "https://docs.velociraptor.app/"
+      },
+      {
+        "os": "macOS",
+        "method": "Binaire macOS officiel selon architecture et guide de déploiement.",
+        "url": "https://docs.velociraptor.app/"
+      }
+    ],
+    "guides": [
+      {
+        "label": "Guides et artefacts VQL",
+        "url": "https://docs.velociraptor.app/"
+      }
+    ],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "ftk-imager",
+    "name": "FTK Imager",
+    "category": "Fichiers",
+    "description": "Acquisition et prévisualisation d’images disque selon les conditions Exterro.",
+    "example": "",
+    "explanation": "",
+    "url": "https://www.exterro.com/digital-forensics-software/ftk-imager",
+    "documentation": "https://www.exterro.com/digital-forensics-software/ftk-imager",
+    "repository": "",
+    "license": "Propriétaire — conditions Exterro ; pas de redistribution dans Cylearn",
+    "licenseUrl": "https://www.exterro.com/digital-forensics-software/ftk-imager",
+    "platforms": "Windows ; vérifier la matrice de la version proposée",
+    "maintenance": "Informations publiées par l’éditeur ; calendrier de support non garanti.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Accéder au téléchargement Exterro, lire les conditions et vérifier la configuration requise. Aucun installateur automatique validé.",
+        "url": "https://www.exterro.com/digital-forensics-software/ftk-imager"
+      }
+    ],
+    "guides": [],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  },
+  {
+    "id": "kape",
+    "name": "KAPE",
+    "category": "Journaux",
+    "description": "Collecte et traitement d’artefacts forensic avec des définitions dédiées.",
+    "example": "",
+    "explanation": "",
+    "url": "https://www.kroll.com/en/services/cyber/reactive-services/kroll-artifact-parser-and-extractor-kape",
+    "documentation": "https://www.kroll.com/en/services/cyber/reactive-services/kroll-artifact-parser-and-extractor-kape",
+    "repository": "",
+    "license": "Propriétaire — EULA Kroll ; conditions à accepter chez l’éditeur",
+    "licenseUrl": "https://www.kroll.com/en/services/cyber/reactive-services/kroll-artifact-parser-and-extractor-kape",
+    "platforms": "Windows",
+    "maintenance": "Informations publiées par l’éditeur ; calendrier de support non garanti.",
+    "verified": "2026-12-06",
+    "manual": [
+      {
+        "os": "Windows",
+        "method": "Téléchargement après formulaire et acceptation EULA sur le site Kroll. Aucun installateur automatique proposé.",
+        "url": "https://www.kroll.com/en/services/cyber/reactive-services/kroll-artifact-parser-and-extractor-kape"
+      }
+    ],
+    "guides": [],
+    "logo": "",
+    "favorite": false,
+    "searchIndex": ""
+  }
+]

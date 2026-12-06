@@ -125,13 +125,8 @@ try {
   await expectHeading("Tout commence ici.", "It starts here.");
   await click("nav a[href='#reglages']");
   await expectHeading("Réglages", "Settings");
-  const initialAccent = await evaluate("document.querySelector('.color-custom input[type=text]').value");
-  await click(initialAccent === "#64C99B" ? ".swatch-purple" : ".swatch-green");
-  await eventually(async () => (await evaluate("document.documentElement.style.getPropertyValue('--accent')")) !== initialAccent);
-  await click("nav a[href='#accueil']");
-  await expectHeading("Tout commence ici.", "It starts here.");
-  await eventually(async () => (await evaluate("document.documentElement.style.getPropertyValue('--accent')")) === initialAccent);
-  console.log("Lecture des réglages et aperçu temporaire vérifiés");
+  await eventually(async () => await evaluate("Boolean(document.querySelector('.appearance-settings'))"));
+  console.log("Réglages et composant d’apparence Rust chargés.");
   const fullscreen = ".traffic-fullscreen";
   await click(fullscreen);
   await eventually(async () => (await evaluate("document.querySelector('.traffic-fullscreen').getAttribute('aria-pressed')")) === "true");

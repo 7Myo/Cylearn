@@ -1,5 +1,14 @@
 fn main() {
     let permissions = tauri_build::AppManifest::new().commands(&[
+        "profile_read",
+        "profile_refresh",
+        "update_status",
+        "update_check",
+        "update_install",
+        "update_resume_read",
+        "update_resume_done",
+        "appearance_read",
+        "appearance_save",
         "assistant_settings_read",
         "assistant_settings_save",
         "assistant_key_save",

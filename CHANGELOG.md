@@ -1,5 +1,26 @@
 # Journal des versions
 
+## 0.9.1
+
+- Toolbox portée à 25 fiches sourcées : détails cliquables, licence, OS, état observé, documentation, dépôt, guides et installation manuelle par OS. Index et validation Rust, recherche sans accents, catégories et favoris conservés. Logos officiels vérifiés ou icône neutre.
+- Huit palettes Worket et modes clair/sombre/système. Personnalisation des trois couleurs, verre, arrondis et texte ; aperçu, sauvegarde temporisée et remise par défaut. Modèle partagé et interface en Rust.
+- Avatar public GitHub actualisé, 7Myo et lien centrés ; dernière image conservée et repli embarqué.
+- Mise à jour intégrée Rust : stables du dépôt officiel, notes originales, confirmation par Installer, progression, signature obligatoire liée à la version et relance. Aucun démarrage d’installation automatique. Pas de bouton Installer sans paquet signé compatible.
+- Sauvegarde transactionnelle des champs de session/notes et journal de reprise de brouillons autorisés, sans clés. Installation refusée si terminaux ou installation d’outil actifs.
+- Publication des signatures et du manifeste Windows x64 par GitHub Actions, clé privée chiffrée hors dépôt et secrets CI protégés. README mis à jour.
+
+### Validation
+
+- 29 tests Rust standard, tests de signature d’un vrai installateur et d’altération, 4 TypeScript, Clippy natif/WASM. Windows : thèmes au redémarrage, remise par défaut, huit miniatures, fiches/recherche/largeur réduite, avatar actualisé puis hors ligne.
+- Installateur final 0.9.1 installé sous Windows 11 ; carnet, PowerShell/CMD, GitHub, chronomètre et alertes au redémarrage validés. CI et parcours complet de mise à jour à confirmer avant publication ; voir docs/v0.9.1-validation.md.
+
+### Limites
+
+- Windows 11 x64 est le seul parcours graphique et d’update à valider ici. Linux : compilation CI, sans proposition d’installation intégrée ; Windows 10, Arch et Kali non testés graphiquement.
+- La V0.9.0 publique ne contient aucun updater : première installation manuelle requise. Le bootstrap QA équipé permet le test vers la nouvelle stable, sans annoncer un parcours depuis l’ancien binaire public.
+- Signature Tauri des paquets distincte d’Authenticode : l’exécutable reste non signé par Windows. Les sessions de terminal doivent être fermées avant l’update ; anciens processus et sorties non restaurés.
+- Toolbox : pas d’auto-installateur nouveau non vérifié, aucune installation réelle d’outil tiers annoncée. Certains liens éditeurs peuvent exiger un navigateur ou un formulaire. Vue web intégrée toujours reportée ; IA facultative, sans exécution.
+
 ## 0.9.0
 
 - Suivi des chronomètres actifs groupé dans Rust : un seul appel périodique, sans transférer toutes les sessions ni leurs contenus chaque seconde.

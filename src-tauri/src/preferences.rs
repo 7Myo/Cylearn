@@ -37,7 +37,7 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
     let mut connection = Connection::open(path)?;
     connection.busy_timeout(Duration::from_secs(2))?;
     let version: u32 = connection.pragma_query_value(None, "user_version", |row| row.get(0))?;
-    if version == 8 {
+    if version == 9 {
         return Ok(connection);
     }
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -55,7 +55,7 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
             INSERT INTO preferences VALUES (1, 'fr', '#3D9BFF', 120, 1, 1);
             PRAGMA user_version = 1;",
         )?,
-        1..=8 => {}
+        1..=9 => {}
         _ => return Err(rusqlite::Error::InvalidQuery),
     }
     if schema < 2 {
@@ -114,6 +114,12 @@ pub(crate) fn open(path: &Path) -> rusqlite::Result<Connection> {
     }
     if schema < 8 {
         transaction.execute_batch("CREATE TABLE assistant_preferences(id INTEGER PRIMARY KEY CHECK(id=1), enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), provider TEXT NOT NULL CHECK(provider IN ('openai','anthropic')), model TEXT NOT NULL CHECK(length(model)<=100), mode TEXT NOT NULL CHECK(mode IN ('direct','pedagogue'))); PRAGMA user_version=8;")?;
+    }
+    if schema < 9 {
+        transaction.execute_batch("CREATE TABLE IF NOT EXISTS appearance(id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL); PRAGMA user_version=9;")?;
+    }
+    if schema < 9 {
+        transaction.execute_batch("CREATE TABLE IF NOT EXISTS profile_cache(id INTEGER PRIMARY KEY CHECK(id=1),image BLOB NOT NULL,mime TEXT NOT NULL,updated_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS update_resume(id INTEGER PRIMARY KEY CHECK(id=1),value TEXT NOT NULL);")?;
     }
     transaction.commit()?;
     Ok(connection)
@@ -283,7 +289,7 @@ mod tests {
         let version: u32 = migrated
             .pragma_query_value(None, "user_version", |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 8);
+        assert_eq!(version, 9);
         let count: u32 = migrated
             .query_row("SELECT COUNT(*) FROM ctf_sessions", [], |row| row.get(0))
             .unwrap();

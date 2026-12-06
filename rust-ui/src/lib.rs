@@ -2,17 +2,23 @@ use std::{cell::RefCell, rc::Rc};
 use wasm_bindgen::{prelude::*, JsCast};
 use wasm_bindgen_futures::{spawn_local, JsFuture};
 use web_sys::{Element, HtmlButtonElement, HtmlTextAreaElement};
+mod appearance;
+pub use appearance::{flush_appearance, AppearanceController, AppearanceSettings};
 mod assistant;
 mod assistant_chat;
 mod catalog;
 mod dashboard;
 mod installation;
+mod profile;
 mod rootme;
+mod updater;
 pub use assistant::AssistantSettings;
 pub use assistant_chat::AssistantChat;
 pub use catalog::Catalog;
 pub use dashboard::Dashboard;
+pub use profile::GithubProfile;
 pub use rootme::RootMePanel;
+pub use updater::UpdatePanel;
 
 #[wasm_bindgen(module = "/bridge.js")]
 extern "C" {

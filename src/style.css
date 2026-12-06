@@ -240,3 +240,17 @@ kbd { border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; font: 1
 .assistant-body textarea { width: 100%; min-height: 85px; }
 .assistant-context-preview:empty, .assistant-reply:empty { display: none; }
 .assistant-context-preview, .assistant-reply { max-height: 260px; overflow: auto; margin: 0; }
+
+.tool-details-open { width:100%;border:0;background:transparent;text-align:left;color:inherit;padding:0;cursor:pointer; }
+.tool-neutral { display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:26px;flex-shrink:0; }
+.tool-details { max-width:min(760px,calc(100vw - 48px));width:100%;max-height:85vh;overflow:auto;background:var(--glass-solid);color:var(--ink);padding:24px;border-radius:var(--r-panel,16px);border:1px solid var(--line-strong); }
+.tool-details::backdrop {background:#080b1280;}.tool-details h2,.tool-details h3,.tool-details h4,.tool-details p {margin:12px 0;} .tool-details > button:first-child {float:right;} .tool-details .tool-reference {margin:6px 6px 6px 0;}
+
+.github-profile {display:grid;justify-items:center;gap:12px;text-align:center;margin-bottom:24px;padding:32px;}
+.profile-avatar {border-radius:50%;object-fit:cover;border:1px solid var(--line-strong);background:var(--glass-thick);}
+.profile-link {background:none;border:0;color:var(--accent-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;}
+.update-indicator {display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:var(--r-control,9px);background:var(--ember-soft);color:var(--accent-text);font:inherit;text-align:left;}
+.update-symbol {font-size:20px;}.update-dialog {max-width:min(720px,calc(100vw - 48px));width:100%;max-height:85vh;overflow:auto;background:var(--glass-solid);color:var(--ink);border:1px solid var(--line-strong);border-radius:var(--r-panel,16px);padding:24px;}
+.update-dialog::backdrop {background:#080b1280;}.update-dialog p,.update-dialog pre {margin:16px 0;} .update-dialog button {margin-right:12px;}
+.update-notes {white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto;font:inherit;}.update-error {color:var(--danger,#ffacaa);}.update-progress {width:100%;}
+[hidden] {display:none!important;}

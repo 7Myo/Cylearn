@@ -125,13 +125,8 @@ try {
   await expectHeading("Tout commence ici.", "It starts here.");
   await click("nav a[href='#reglages']");
   await expectHeading("Réglages", "Settings");
-  const initialAccent = await evaluate("document.querySelector('.color-custom input[type=text]').value");
-  await click(initialAccent === "#64C99B" ? ".swatch-purple" : ".swatch-green");
-  await eventually(async () => (await evaluate("document.documentElement.style.getPropertyValue('--accent')")) !== initialAccent);
-  await click("nav a[href='#accueil']");
-  await expectHeading("Tout commence ici.", "It starts here.");
-  await eventually(async () => (await evaluate("document.documentElement.style.getPropertyValue('--accent')")) === initialAccent);
-  console.log("Lecture des réglages et aperçu temporaire vérifiés");
+  await eventually(async () => await evaluate("Boolean(document.querySelector('.appearance-settings'))"));
+  console.log("Réglages et composant d’apparence Rust chargés.");
   const fullscreen = ".traffic-fullscreen";
   await click(fullscreen);
   await eventually(async () => (await evaluate("document.querySelector('.traffic-fullscreen').getAttribute('aria-pressed')")) === "true");
@@ -170,7 +165,7 @@ try {
     await delay(500);
     await evaluate("Array.from(document.querySelectorAll('main button')).find(b => b.textContent === 'Démarrer').click()");
     await click("nav a[href='#accueil']");
-    await eventually(async () => await evaluate("document.querySelector('[role=status]')?.textContent.includes('moitié')"), 40000);
+    await eventually(async () => await evaluate("document.querySelector('main [role=status]')?.textContent.includes('moitié')"), 40000);
     console.log('Alerte déclenchée hors de la session par le lot Rust.');
     await click("nav a[href='#espaces']");
   await expectHeading("Capture the Flag", "Capture the Flag");
@@ -197,7 +192,7 @@ try {
     await delay(120);
     assert.notEqual(await evaluate("document.querySelector('.session-time').textContent"), '00:00:00');
     assert.ok(await evaluate("Array.from(document.querySelectorAll('main button')).some(b => b.textContent === 'Pause')"));
-    assert.equal(await evaluate("document.querySelector('[role=status]')?.textContent ?? ''"), '');
+    assert.equal(await evaluate("document.querySelector('main [role=status]')?.textContent ?? ''"), '');
     assert.equal(await evaluate("document.querySelector('input[type=number]').value"), '1');
     assert.ok(await evaluate("document.querySelector('main section:nth-of-type(2)').textContent.includes('Pause')"));
     await evaluate("Array.from(document.querySelectorAll('main button')).find(b => b.textContent === 'Pause').click()");

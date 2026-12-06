@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod appearance;
 mod assistant;
 mod catalog;
 mod install;
@@ -8,14 +9,25 @@ mod platforms;
 mod preferences;
 #[cfg(windows)]
 mod process_group;
+mod profile;
 mod rootme;
 mod sessions;
 mod terminals;
 mod timer;
+mod updater;
 mod vault;
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updater::UpdateState::default())
+        .setup(|app| {
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                let _ = updater::check(handle).await;
+            });
+            Ok(())
+        })
         .manage(terminals::Terminals::default())
         .manage(install::InstallState::default())
         .manage(rootme::RootMeState::default())
@@ -23,7 +35,9 @@ fn main() {
         .on_window_event(|window, event| {
             use tauri::{Emitter, Manager};
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                if window.state::<install::InstallState>().busy() {
+                if window.state::<install::InstallState>().busy()
+                    || window.state::<updater::UpdateState>().busy()
+                {
                     api.prevent_close();
                     let _ = window.emit("installation-active", ());
                     return;
@@ -35,6 +49,15 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            profile::profile_read,
+            profile::profile_refresh,
+            updater::update_status,
+            updater::update_check,
+            updater::update_install,
+            updater::update_resume_read,
+            updater::update_resume_done,
+            appearance::appearance_read,
+            appearance::appearance_save,
             assistant::assistant_settings_read,
             assistant::assistant_settings_save,
             assistant::assistant_key_save,

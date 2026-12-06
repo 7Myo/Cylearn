@@ -126,13 +126,8 @@ try {
   await expectHeading("Tout commence ici.", "It starts here.");
   await click("nav a[href='#reglages']");
   await expectHeading("Réglages", "Settings");
-  const initialAccent = await evaluate("document.querySelector('.color-custom input[type=text]').value");
-  await click(initialAccent === "#64C99B" ? ".swatch-purple" : ".swatch-green");
-  await eventually(async () => (await evaluate("document.documentElement.style.getPropertyValue('--accent')")) !== initialAccent);
-  await click("nav a[href='#accueil']");
-  await expectHeading("Tout commence ici.", "It starts here.");
-  await eventually(async () => (await evaluate("document.documentElement.style.getPropertyValue('--accent')")) === initialAccent);
-  console.log("Lecture des réglages et aperçu temporaire vérifiés");
+  await eventually(async () => await evaluate("Boolean(document.querySelector('.appearance-settings'))"));
+  console.log("Réglages et composant d’apparence Rust chargés.");
   const fullscreen = ".traffic-fullscreen";
   await click(fullscreen);
   await eventually(async () => (await evaluate("document.querySelector('.traffic-fullscreen').getAttribute('aria-pressed')")) === "true");
@@ -141,30 +136,54 @@ try {
   console.log("Bascule plein écran vérifiée");
 
 
-  const snapshot = process.env.CYLEARN_APPEARANCE_SNAPSHOT ?? join(tempRoot, 'cylearn-appearance-original.json');
-  if (process.env.CYLEARN_APPEARANCE_PHASE === 'reopen') {
-    const original = JSON.parse(await readFile(snapshot, 'utf8'));
-    const expected = original.accent === '#123456' ? '#654321' : '#123456';
-    assert.equal(await evaluate("document.documentElement.style.getPropertyValue('--accent')"), expected);
-    const saved = await evaluate("window.__TAURI_INTERNALS__.invoke('preferences_read', {})");
-    assert.equal(saved.accent, expected);
-    await evaluate(`window.__TAURI_INTERNALS__.invoke('preferences_save', {preferences:${JSON.stringify(original)}})`);
-    console.log('Couleur retrouvee au redemarrage ; preferences originales restaurees.');
-  } else {
-    const original = await evaluate("window.__TAURI_INTERNALS__.invoke('preferences_read', {})");
-    await writeFile(snapshot, JSON.stringify(original));
-    const accent = original.accent === '#123456' ? '#654321' : '#123456';
-    await click("nav a[href='#reglages']");
-    await expectHeading('Réglages', 'Settings');
-    await evaluate(`(() => {
-      const field = document.querySelector('.color-custom input[type=text]');
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, ${JSON.stringify(accent)});
-      field.dispatchEvent(new Event('input',{bubbles:true}));
-    })()`);
-    await eventually(async () => (await evaluate("document.documentElement.style.getPropertyValue('--accent')")) === accent);
-    await click('.settings-submit .primary');
-    await eventually(async () => (await evaluate("document.querySelector('.settings-submit [role=status]')?.textContent")) === 'Réglages enregistrés.');
-    console.log('Apercu et enregistrement de la couleur executes dans l’interface.');
+  const snapshot = process.env.CYLEARN_APPEARANCE_SNAPSHOT ?? join(tempRoot,'cylearn-appearance-v091-original.json');
+  await click("nav a[href='#reglages']");
+  await expectHeading('Réglages','Settings');
+  await eventually(async()=>await evaluate("Boolean(document.querySelector('.appearance-mode'))"));
+  if(process.env.CYLEARN_APPEARANCE_PHASE==='reopen'){
+    const saved=await evaluate("window.__TAURI_INTERNALS__.invoke('appearance_read',{})");
+    assert.equal(saved.preset,'custom');assert.equal(saved.primary,'#123456');assert.equal(saved.secondary,'#abcdef');assert.equal(saved.glass,75);assert.equal(saved.radius,80);assert.equal(saved.textSize,'large');
+    assert.equal(await evaluate("document.documentElement.style.getPropertyValue('--r-window')"),'27px');
+    await click('.appearance-reset');
+    await eventually(async()=>await evaluate("document.querySelector('.appearance-status').getAttribute('data-saved')==='true'"));
+    const reset=await evaluate("window.__TAURI_INTERNALS__.invoke('appearance_read',{})");
+    assert.equal(reset.primary,'#7a5bd6');assert.equal(reset.secondary,'#1f8a9c');assert.equal(reset.tint,'#8a94a8');assert.equal(reset.radius,50);assert.equal(reset.glass,50);assert.equal(reset.textSize,'normal');
+    await click('.theme-card[data-preset=graphite]');
+    await eventually(async()=>await evaluate("document.querySelector('.appearance-status').getAttribute('data-saved')==='true'"));
+    assert.equal(await evaluate("document.documentElement.style.getPropertyValue('--r-window')"),'');
+    assert.equal(await evaluate("document.documentElement.style.getPropertyValue('--fs-md')"),'');
+    const original=JSON.parse(await readFile(snapshot,'utf8'));
+    await evaluate(`window.__TAURI_INTERNALS__.invoke('appearance_save',{settings:${JSON.stringify(original)}})`);
+    await evaluate("document.documentElement.dataset.qaReload='old'");
+    await send('Page.reload');
+    await eventually(async()=>await evaluate(`document.documentElement.dataset.qaReload!=='old'&&document.documentElement.dataset.appTheme===${JSON.stringify(original.preset)}`));
+
+    console.log('Personnalisation conservée après redémarrage, remise par défaut et suppression des variables résiduelles validées ; original restauré.');
+  }else{
+    const original=await evaluate("window.__TAURI_INTERNALS__.invoke('appearance_read',{})");await writeFile(snapshot,JSON.stringify(original));
+    const ids=await evaluate("Array.from(document.querySelectorAll('.theme-card')).map(c=>c.dataset.preset)");
+    assert.equal(ids.length,8);
+    assert.ok(await evaluate("new Set(Array.from(document.querySelectorAll('.theme-card__preview')).map(e=>getComputedStyle(e).getPropertyValue('--preview-primary'))).size>=6"));
+    for(const id of ids){
+      await click(`.theme-card[data-preset=${id}]`);
+      assert.equal(await evaluate("document.documentElement.getAttribute('data-app-theme')"),id);
+    }
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'light'}]});
+    await evaluate("document.querySelector('.appearance-mode').value='system';document.querySelector('.appearance-mode').dispatchEvent(new Event('change',{bubbles:true}))");
+    await eventually(async()=>await evaluate("document.documentElement.getAttribute('data-theme')==='light'"));
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.theme-card[data-preset=graphite] .theme-card__preview')).backgroundColor"),'rgb(236, 236, 239)');
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'dark'}]});
+    await eventually(async()=>await evaluate("document.documentElement.getAttribute('data-theme')==='dark'"));
+    await evaluate("document.querySelector('.appearance-mode').value='dark';document.querySelector('.appearance-mode').dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.theme-custom').open=true");
+    for(const [name,value] of [['primary','#123456'],['secondary','#abcdef'],['tint','#876543'],['glass','75'],['radius','80']]){
+      await evaluate(`document.querySelector('.appearance-${name}').value=${JSON.stringify(value)};document.querySelector('.appearance-${name}').dispatchEvent(new Event('input',{bubbles:true}))`);
+    }
+    await evaluate("document.querySelector('.appearance-text-size').value='large';document.querySelector('.appearance-text-size').dispatchEvent(new Event('change',{bubbles:true}))");
+    await eventually(async()=>await evaluate("document.querySelector('.appearance-status').getAttribute('data-saved')==='true'"));
+    assert.equal(await evaluate("document.documentElement.style.getPropertyValue('--accent')"),'#123456');
+    assert.equal(await evaluate("document.documentElement.style.getPropertyValue('--r-window')"),'27px');
+    if(process.env.CYLEARN_APPEARANCE_IMAGE)await writeFile(process.env.CYLEARN_APPEARANCE_IMAGE,Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    console.log('Palettes, mode système clair/sombre, aperçu, verre, arrondis, texte et enregistrement temporisé exécutés dans Windows.');
   }
   const closed = once(child, "exit", { signal: AbortSignal.timeout(8000) });
   await click(".traffic-close");

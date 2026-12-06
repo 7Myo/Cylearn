@@ -192,6 +192,9 @@ pub async fn terminal_create(
     session_id: i64,
     kind: Option<String>,
 ) -> Result<u64, &'static str> {
+    if app.state::<crate::updater::UpdateState>().busy() {
+        return Err("updateBusy");
+    }
     if session_id < 1 {
         return Err("invalidSession");
     }

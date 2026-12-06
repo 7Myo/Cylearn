@@ -5,14 +5,15 @@ import { ArrowDownRight, ChevronRight, ExternalLink, FolderKanban, Home as HomeI
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { copy, type Copy } from "./copy.ts";
-import { Catalog } from "./Notebook.tsx";
+import { GithubProfileView, UpdateView, AppearanceBoot, Catalog } from "./Notebook.tsx";
 import { Dashboard } from "./Dashboard.tsx";
 import { routeFromHash, routes, type Route } from "./navigation.ts";
-import { accentInk, type Preferences } from "./preferences.ts";
+import { type Preferences } from "./preferences.ts";
 import { PreferencesPage } from "./PreferencesPage.tsx";
 import { Sessions } from "./Sessions.tsx";
 import { WindowControls } from "./WindowControls.tsx";
 import "./style.css";
+import "./appearance.css";
 
 const icons = { accueil: HomeIcon, espaces: FolderKanban, outils: FolderKanban, "a-propos": Info, reglages: Settings };
 
@@ -21,11 +22,9 @@ function App() {
   const [version, setVersion] = useState<string>();
   const [preferences, setPreferences] = useState<Preferences>();
   const [loadError, setLoadError] = useState(false);
-  const [preview, setPreview] = useState<string>();
   const content = useRef<HTMLElement>(null);
   const locale = preferences?.locale ?? "fr";
   const labels = copy[locale];
-  const accent = preview ?? preferences?.accent;
   const [backgroundNotices, setBackgroundNotices] = useState<string[]>([]);
 
   useEffect(() => {
@@ -58,7 +57,6 @@ function App() {
   useEffect(() => {
     const navigate = () => {
       setRoute(routeFromHash(location.hash));
-      setPreview(undefined);
       content.current?.focus();
     };
     window.addEventListener("hashchange", navigate);
@@ -80,19 +78,11 @@ function App() {
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    if (accent) {
-      document.documentElement.style.setProperty("--accent", accent);
-      document.documentElement.style.setProperty("--accent-ink", accentInk(accent));
-    } else {
-      document.documentElement.style.removeProperty("--accent");
-      document.documentElement.style.removeProperty("--accent-ink");
-    }
-  }, [accent, locale]);
+  }, [locale]);
 
   async function save(draft: Preferences) {
     const saved = await invoke<Preferences>("preferences_save", { preferences: draft });
     setPreferences(saved);
-    setPreview(undefined);
   }
 
   function renderLink(destination: Route) {
@@ -115,7 +105,7 @@ function App() {
         <PageSearch labels={labels} onNavigate={() => content.current?.focus()} />
         <nav className="navigation" aria-label={labels.navigation}>
           {(["accueil", "espaces", "outils"] as const).map(renderLink)}
-          <div className="sidebar-footer">{(["reglages", "a-propos"] as const).map(renderLink)}</div>
+          <div className="sidebar-footer"><UpdateView />{(["reglages", "a-propos"] as const).map(renderLink)}</div>
         </nav>
       </aside>
 
@@ -128,7 +118,7 @@ function App() {
           {route === "outils" && <Catalog english={locale === "en"} />}
           {route === "a-propos" && <About labels={labels} version={version} />}
           {route === "reglages" && (preferences
-            ? <PreferencesPage initial={preferences} labels={labels} onPreview={setPreview} onSave={save} />
+            ? <PreferencesPage initial={preferences} labels={labels} onSave={save} />
             : <p role="status">{loadError ? labels.storageError : labels.loading}</p>)}
         </div>
       </main>
@@ -210,6 +200,7 @@ function About({ labels, version }: { labels: Copy; version?: string }) {
   return (
     <>
       <header className="page-header"><h1>{labels.nav["a-propos"]}</h1></header>
+      <GithubProfileView />
       <section className="about pane" aria-labelledby="about-heading">
         <div className="about-heading">
           <div><h2 id="about-heading">Cylearn</h2><p>{labels.about}</p></div>
@@ -222,4 +213,4 @@ function About({ labels, version }: { labels: Copy; version?: string }) {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById("root")!).render(<StrictMode><App /><AppearanceBoot /></StrictMode>);
