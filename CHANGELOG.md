@@ -9,7 +9,7 @@
 
 ### Validation
 
-- 24 tests Rust standard, test du coffre interactif séparé, 4 TypeScript, formatage et Clippy natif/WASM réussis. CI Windows/Linux à attendre après push.
+- 24 tests Rust standard, test du coffre interactif séparé, 4 TypeScript, formatage et Clippy natif/WASM réussis. CI Windows et Ubuntu verte (run 47649799149).
 - Installateur final 0.9.0 exécuté, application installée testée : reprise V0.8 → V0.9 des notes, dispositions et préférences IA, chronomètre/alertes après redémarrage, recherche, largeur réduite, logos/favoris, GitHub, couleur après redémarrage, fermeture brutale et reprise des terminaux. Données SQLite préexistantes identiques.
 - Mesure finale Windows : accueil 632 ms, sept processus, working sets agrégés 370,1 à 375,8 Mio, CPU 1,69 % d’un cœur sur 6,48 s. Échantillon isolé, sans garantie de performance ; protocole et limites dans docs/v0.9-validation.md.
 

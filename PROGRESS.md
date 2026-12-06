@@ -1,12 +1,12 @@
 # Progression Cylearn
 
-Dernier jalon publié : [V0.8.0](https://github.com/7Myo/Cylearn/releases/tag/v0.8.0), commit 7149d5a. [CI Windows/Ubuntu verte](https://github.com/7Myo/Cylearn/actions/runs/47648144344). V0.7.1 corrigée, testée et publiée précédemment, sans doublon.
+Dernier jalon publié : [V0.9.0](https://github.com/7Myo/Cylearn/releases/tag/v0.9.0), commit c999f2c. [CI Windows/Ubuntu verte](https://github.com/7Myo/Cylearn/actions/runs/47649799149). Installateur public vérifié par taille et SHA256 GitHub. [V0.8.0](https://github.com/7Myo/Cylearn/releases/tag/v0.8.0) et V0.7.1 publiées et vérifiées précédemment, sans doublon.
 
 V0.9.0 validée localement : suivi groupé Rust des chronomètres, suppression de la concurrence d’alertes avec session masquée, révisions pour ignorer les états anciens, lectures SQLite sans verrou d’écriture inutile. 24 tests Rust standard + coffre interactif séparé, 4 TypeScript, formatage et Clippy natif/WASM réussis. Véritable installateur final 0.9.0 exécuté (code 0), version registre/exécutable confirmée. SHA256 898a8605dd588baf3101203f1cce947a247f6a9e53d170a5734688d438d97e39 ; non signé. Sortie %TEMP%/Cylearn-v090-clean/release/bundle/nsis/Cylearn_0.9.0_x64-setup.exe.
 
 Parcours installés : données créées en V0.8 puis retrouvées en V0.9 (notes, PowerShell/CMD, configuration IA) ; chronomètre d’une minute, alerte sur accueil, changement de session, redémarrage sans doublon, ancien état rejeté, pause ; recherche, CTF en largeur réduite, quatre logos, favoris, GitHub, assistant/Root-Me sans clé, couleur après redémarrage, arrêt brutal et reprise des terminaux/fermeture de processus. Comparaison SQLite intégralement identique pour les données préexistantes ; seules huit sessions QA GUID supprimées. Mesures et limites : docs/v0.9-validation.md. Aucun appel fournisseur authentifié ni test graphique Linux/Windows 10 annoncé.
 
-Prochaine action exacte : commit V0.9 cohérent, push main, attendre CI Windows/Ubuntu puis tag/release v0.9.0 avec cet installateur. Mettre ensuite ce fichier au dernier jalon publié. Pas de V1.
+V0.9 terminée, commit/push/tag/release réalisés sans forcer. Prochaine action exacte V0.9.1 : partir de docs/v0.9.1-updater-review.md pour vérifier la configuration de signature disponible et préparer le bootstrap Rust de mise à jour ; aucune clé ni updater encore livré. La V0.9 publique ne contient pas ce code : ne pas annoncer un parcours en un clic depuis ce binaire. Les autres fonctions V0.9.1 restent au périmètre ci-dessous. Pas de V1.
 
 Travaux V0.9.1 préservés : docs/v0.9.1-toolbox-review.md, docs/v0.9.1-appearance-review.md et src-tauri/resources/theme-presets.json. Toolbox élargie/fiches officielles, thèmes Worket, avatar GitHub/7Myo/lien centrés avec dernière image hors ligne. Aucun audit séparé demandé. README complet et check:release à maintenir chaque version. Sauvegarde Git de reprise conservée : stash 14cb68b56ecb905b1d62d5c99aac41423ca62e18.
 
